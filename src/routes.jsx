@@ -1,30 +1,52 @@
-// Import necessary components and functions from react-router-dom.
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { RequireAuth } from "./store";
+import { Landing } from "./pages/Landing";
+import { Login } from "./pages/Login";
+import { AppShell } from "./pages/AppShell";
+import { Dashboard } from "./pages/Dashboard";
+import { AreaPage } from "./pages/AreaPage";
+import { TopicPage } from "./pages/TopicPage";
+import { Presentation } from "./pages/Presentation";
+import { Trucoteca } from "./pages/Trucoteca";
+import { Lab, SimPage } from "./pages/Lab";
+import { BankPage } from "./pages/BankPage";
+import { MyQuestions } from "./pages/MyQuestions";
+import { Collections } from "./pages/Collections";
+import { Simulacro } from "./pages/Simulacro";
+import { Examen } from "./pages/Examen";
+import { GamesHub } from "./pages/GamesHub";
+import { Millionaire } from "./games/Millionaire";
+import { Board } from "./games/Board";
+import { Wheel } from "./games/Wheel";
+import { Duel } from "./games/Duel";
 
-import {
-    createBrowserRouter,
-    createRoutesFromElements,
-    Route,
-} from "react-router-dom";
-import { Layout } from "./pages/Layout";
-import { Home } from "./pages/Home";
-import { Single } from "./pages/Single";
-import { Demo } from "./pages/Demo";
+const guard = (el) => <RequireAuth>{el}</RequireAuth>;
 
-export const router = createBrowserRouter(
-    createRoutesFromElements(
-    // CreateRoutesFromElements function allows you to build route elements declaratively.
-    // Create your routes here, if you want to keep the Navbar and Footer in all views, add your new routes inside the containing Route.
-    // Root, on the contrary, create a sister Route, if you have doubts, try it!
-    // Note: keep in mind that errorElement will be the default page when you don't get a route, customize that page to make your project more attractive.
-    // Note: The child paths of the Layout element replace the Outlet component with the elements contained in the "element" attribute of these child paths.
-
-      // Root Route: All navigation will start from here.
-      <Route path="/" element={<Layout />} errorElement={<h1>Not found!</h1>} >
-
-        {/* Nested Routes: Defines sub-routes within the BaseHome component. */}
-        <Route path= "/" element={<Home />} />
-        <Route path="/single/:theId" element={ <Single />} />  {/* Dynamic route for single items */}
-        <Route path="/demo" element={<Demo />} />
-      </Route>
-    )
-);
+export const router = createBrowserRouter([
+  { path: "/", element: <Landing /> },
+  { path: "/login", element: <Login /> },
+  { path: "/presentar/:area/:tema", element: guard(<Presentation />) },
+  { path: "/jugar/millonario", element: guard(<Millionaire />) },
+  { path: "/jugar/tablero", element: guard(<Board />) },
+  { path: "/jugar/ruleta", element: guard(<Wheel />) },
+  { path: "/jugar/duelo", element: guard(<Duel />) },
+  {
+    path: "/app",
+    element: guard(<AppShell />),
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: "area/:area", element: <AreaPage /> },
+      { path: "area/:area/tema/:tema", element: <TopicPage /> },
+      { path: "trucos", element: <Trucoteca /> },
+      { path: "lab", element: <Lab /> },
+      { path: "lab/:simId", element: <SimPage /> },
+      { path: "banco", element: <BankPage /> },
+      { path: "mis-preguntas", element: <MyQuestions /> },
+      { path: "colecciones", element: <Collections /> },
+      { path: "simulacro", element: <Simulacro /> },
+      { path: "examen", element: <Examen /> },
+      { path: "juegos", element: <GamesHub /> },
+    ],
+  },
+  { path: "*", element: <Navigate to="/" replace /> },
+]);
