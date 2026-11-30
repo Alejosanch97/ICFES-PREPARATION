@@ -5,7 +5,7 @@ import { useBank, shuffle } from "../data/bank";
 import { AREAS } from "../data/areas";
 import { useStore } from "../store";
 import { useSourceList, isOrdered } from "../components/Picker";
-import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown } from "./common";
+import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown, TimeSelect, TimerPanel } from "./common";
 import { beep, confetti } from "../components/ui";
 
 /* Duelo relámpago: todos los equipos responden la misma pregunta contra el reloj.
@@ -22,10 +22,11 @@ export function Duel() {
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
-  const [secs, setSecs] = useState(25), [rounds, setRounds] = useState(10);
+  const [secs, setSecs] = useState(60), [rounds, setRounds] = useState(10);
   const list = useSourceList(src, bank);
   const [g, setG] = useState(null);
-  const running = !!g && !g.over && !g.reveal;
+  const [paused, setPaused] = useState(false);
+  const running = !!g && !g.over && !g.reveal && !paused;
   const [left, setLeft] = useCountdown(secs, running, () => setG((x) => (x && !x.reveal ? scoreReveal(x, 0) : x)));
   useEffect(() => { if (g?.reveal) beep("tick"); }, [g?.reveal]);
   useEffect(() => { if (g?.over) confetti(); }, [g?.over]);
@@ -37,15 +38,15 @@ export function Duel() {
       <TeamsSetup teams={teams} setTeams={setTeams} />
       <div className="setup-row"><b>Partida</b><div className="row">
         <select className="inp" style={{ width: 150 }} value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>{[5, 8, 10, 15, 20].map((n) => <option key={n} value={n}>{n} preguntas</option>)}</select>
-        <select className="inp" style={{ width: 170 }} value={secs} onChange={(e) => setSecs(Number(e.target.value))}>{[15, 20, 25, 30, 45, 60].map((n) => <option key={n} value={n}>{n} s por pregunta</option>)}</select></div></div>
+        <TimeSelect value={secs} onChange={setSecs} opts={[15, 20, 30, 45, 60, 90, 120, 180]} /></div></div>
     </GameIntro>
   );
 
   const q = g.qs[g.i];
-  const reveal = () => setG((x) => scoreReveal(x, Math.round((left / secs) * 50)));
+  const reveal = () => setG((x) => scoreReveal(x, Math.round(Math.min(1, left / secs) * 50)));
   const next = () => {
     if (g.i === g.qs.length - 1) { setG({ ...g, over: true }); saveScore({ Juego: "Duelo", Equipo: teams.join(" vs "), Puntos: Math.max(...g.scores), Detalle_JSON: JSON.stringify(Object.fromEntries(teams.map((t, i) => [t, g.scores[i]]))) }); return; }
-    setG({ ...g, i: g.i + 1, picks: {}, reveal: false, struck: [] }); setLeft(secs);
+    setG({ ...g, i: g.i + 1, picks: {}, reveal: false, struck: [] }); setLeft(secs); setPaused(false);
   };
   const win = g.scores.indexOf(Math.max(...g.scores));
   return (
@@ -56,8 +57,8 @@ export function Duel() {
       <div className="stage-body">
         <Scoreboard teams={teams} scores={g.scores} />
         {g.over ? (<div className="over"><h2>🏆 ¡Gana {teams[win]}!</h2><strong>{g.scores[win]} pts</strong><div className="row mid"><button className="btn btn-pencil btn-lg" onClick={start}>Revancha</button><button className="btn btn-chalk" onClick={() => setG(null)}>Cambiar preguntas</button></div></div>) : (<>
-          {!g.reveal && <div className={`timer-bar ${left <= 5 ? "low" : ""}`}><i style={{ width: (left / secs) * 100 + "%" }} /></div>}
-          <BigQuestion q={q} ctx={bank.ctx} reveal={g.reveal} struck={g.struck} setStruck={(s) => setG({ ...g, struck: s })} meta={!g.reveal && <span className="pill" style={{ "--pc": "#f2b705" }}>⏱ {left} s</span>} />
+          {!g.reveal && <TimerPanel left={left} secs={secs} setLeft={setLeft} paused={paused} setPaused={setPaused} />}
+          <BigQuestion q={q} ctx={bank.ctx} reveal={g.reveal} struck={g.struck} setStruck={(s) => setG({ ...g, struck: s })} />
           <div className="scoreboard">
             {teams.map((t, ti) => (
               <div key={ti} className="team" style={{ minWidth: 170 }}><small>{t}{g.streak[ti] >= 2 ? ` 🔥${g.streak[ti]}` : ""}</small>
@@ -66,7 +67,7 @@ export function Duel() {
                     style={{ width: 34, height: 34, borderRadius: "50%", border: "2px solid #f2b705", fontWeight: 800, background: g.picks[ti] === k ? (g.reveal ? (k === q.k ? "#4cc38a" : "#ef6a5f") : "#f2b705") : "transparent", color: g.picks[ti] === k ? "#1d2b26" : "#f2b705" }}>{"ABCD"[k]}</button>))}</div></div>
             ))}
           </div>
-          <div className="row mid">{!g.reveal ? <button className="btn btn-pencil btn-lg" onClick={reveal}><Eye size={18} /> Revelar ({Object.keys(g.picks).length}/{teams.length} respondieron)</button>
+          <div className="row mid">{!g.reveal ? <button className="btn btn-pencil btn-lg" onClick={reveal}><Eye size={18} /> Ya respondieron · Mostrar respuesta ({Object.keys(g.picks).length}/{teams.length} respondieron)</button>
             : <><span style={{ color: "#f2b705", fontWeight: 700 }}>Bonificación por tiempo: +{g.last?.bonus ?? 0}</span><button className="btn btn-pencil btn-lg" onClick={next}><SkipForward size={18} /> {g.i === g.qs.length - 1 ? "Ver ganador" : "Siguiente"}</button></>}</div>
         </>)}
       </div>

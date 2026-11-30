@@ -6,7 +6,7 @@ import { AREAS, areaOf } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { useStore } from "../store";
 import { useSourceList } from "../components/Picker";
-import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown } from "./common";
+import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown, TimeUp, TimeSelect, TimerPanel } from "./common";
 import { beep } from "../components/ui";
 
 const PAL = ["#2b59c3", "#c93b3b", "#17866b", "#b8741a", "#6b4fbb", "#2f7f9e", "#a2456b", "#4d6b2a"];
@@ -16,7 +16,8 @@ export function Wheel() {
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
-  const [secs, setSecs] = useState(40);
+  const [secs, setSecs] = useState(120);
+  const [paused, setPaused] = useState(false);
   const list = useSourceList(src, bank);
   const segs = useMemo(() => {
     const m = {}; list.forEach((q) => { const k = q.t || q.area; (m[k] = m[k] || []).push(q); });
@@ -26,13 +27,13 @@ export function Wheel() {
     return out;
   }, [list]);
   const [g, setG] = useState(null);
-  const [left] = useCountdown(g?.q ? secs : 0, !!g?.q && !g.reveal && secs > 0, () => setG((x) => ({ ...x, reveal: true })));
+  const [left, setLeft] = useCountdown(g?.q ? secs : 0, !!g?.q && !g.reveal && !g.timeUp && !paused && secs > 0, () => { setG((x) => ({ ...x, timeUp: true })); beep("bad"); }, g?.q ? g.q.id + "-" + g.used.length : "");
 
   if (!g) return (
     <GameIntro kicker="Por equipos" title="Ruleta del" em="saber" src={src} setSrc={setSrc} min={3} canStart={list.length >= 3} onStart={() => setG({ rot: 0, spinning: false, seg: null, q: null, used: [], scores: teams.map(() => 0), turn: 0 })}
       rules={["Cada porción de la ruleta es un tema de tus preguntas.", "La porción dorada vale el doble.", "Acierto = 100 puntos (200 en dorada).", "El turno pasa al siguiente equipo después de cada pregunta."]}>
       <TeamsSetup teams={teams} setTeams={setTeams} />
-      <div className="setup-row"><b>Tiempo</b><select className="inp" style={{ width: 180 }} value={secs} onChange={(e) => setSecs(Number(e.target.value))}>{[0, 20, 30, 40, 60].map((n) => <option key={n} value={n}>{n ? `${n} s por pregunta` : "Sin tiempo"}</option>)}</select></div>
+      <div className="setup-row"><b>Tiempo</b><TimeSelect value={secs} onChange={setSecs} /></div>
     </GameIntro>
   );
 
@@ -41,7 +42,7 @@ export function Wheel() {
     const idx = Math.floor(Math.random() * n);
     const target = 360 * 6 + (360 - (idx * ang + ang / 2));
     const rot = g.rot - (g.rot % 360) + target;
-    setG({ ...g, rot, spinning: true, seg: null, q: null, reveal: false, pick: null, struck: [] }); beep("spin");
+    setG({ ...g, rot, spinning: true, seg: null, q: null, reveal: false, timeUp: false, pick: null, struck: [] }); setPaused(false); beep("spin");
     setTimeout(() => {
       const s = segs[idx]; const avail = s.qs.filter((q) => !g.used.includes(q.id)); const pool = avail.length ? avail : s.qs;
       const q = pool[Math.floor(Math.random() * pool.length)];
@@ -61,16 +62,18 @@ export function Wheel() {
             <div className="wheel-pin" />
             <svg viewBox="0 0 200 200" style={{ transform: `rotate(${g.rot}deg)` }}>
               {segs.map((s, i) => { const mid = (i + .5) * ang - 90, r = mid * Math.PI / 180; return (<g key={s.k}><path d={path(i)} fill={s.color} stroke="#1d2b26" strokeWidth="1.5" />
-                <text x={100 + 58 * Math.cos(r)} y={100 + 58 * Math.sin(r)} fill={s.k === "gold" ? "#1f2328" : "#fff"} fontSize={n > 6 ? 6.2 : 7.5} fontWeight="800" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid + 90} ${100 + 58 * Math.cos(r)} ${100 + 58 * Math.sin(r)})`}>{s.name.length > 18 ? s.name.slice(0, 17) + "…" : s.name}</text></g>); })}
+                {(() => { const flip = mid > 90 && mid < 270; const R = 91; const lx = 100 + R * Math.cos(r), ly = 100 + R * Math.sin(r);
+                  const label = s.name.length > 16 ? s.name.slice(0, 15).trim() + "…" : s.name;
+                  return <text x={lx} y={ly} fill={s.k === "gold" ? "#1f2328" : "#fff"} fontSize={n > 6 ? 6.4 : 7.4} fontWeight="800" textAnchor={flip ? "start" : "end"} dominantBaseline="middle" transform={`rotate(${flip ? mid + 180 : mid} ${lx} ${ly})`}>{label}</text>; })()}</g>); })}
             </svg>
             <div className="wheel-hub">500</div>
           </div>
           <button className="btn btn-pencil btn-lg" disabled={g.spinning} onClick={spin}>{g.spinning ? "Girando…" : `¡Girar! (turno de ${teams[g.turn]})`}</button>
         </>) : (<>
           <span className="pill" style={{ "--pc": g.seg.color === "#f2b705" ? "#f2b705" : "#f3f0e6" }}>{g.seg.name} · {100 * g.seg.x} pts · {teams[g.turn]}</span>
-          {secs > 0 && !g.reveal && <div className={`timer-bar ${left <= 8 ? "low" : ""}`}><i style={{ width: (left / secs) * 100 + "%" }} /></div>}
+          {secs > 0 && !g.reveal && !g.timeUp && <TimerPanel left={left} secs={secs} setLeft={setLeft} setSecs={setSecs} paused={paused} setPaused={setPaused} />}<TimeUp show={g.timeUp && !g.reveal} />
           <BigQuestion q={g.q} ctx={bank.ctx} pick={g.pick} setPick={(i) => setG({ ...g, pick: i })} reveal={g.reveal} struck={g.struck || []} setStruck={(s) => setG({ ...g, struck: s })} />
-          <div className="row mid">{!g.reveal ? <button className="btn btn-pencil btn-lg" onClick={() => setG({ ...g, reveal: true })}><Eye size={18} /> Revelar</button>
+          <div className="row mid">{!g.reveal ? <button className="btn btn-pencil btn-lg" onClick={() => setG({ ...g, reveal: true })}><Eye size={18} /> Ya respondieron · Mostrar respuesta</button>
             : <><button className="btn btn-pencil" onClick={() => award(true)}>✓ Acertó {teams[g.turn]}</button><button className="btn btn-chalk" onClick={() => award(false)}>✗ No acertó</button></>}</div>
         </>)}
       </div>

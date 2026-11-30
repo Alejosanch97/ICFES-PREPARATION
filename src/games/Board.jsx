@@ -6,7 +6,7 @@ import { AREAS, areaOf } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { useStore } from "../store";
 import { useSourceList, isOrdered } from "../components/Picker";
-import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown } from "./common";
+import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown, TimeUp, TimeSelect, TimerPanel } from "./common";
 import { beep, confetti } from "../components/ui";
 
 function buildBoard(list, ordered, cols, rows) {
@@ -27,11 +27,12 @@ export function Board() {
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);
-  const [cols, setCols] = useState(5), [rows, setRows] = useState(5), [secs, setSecs] = useState(45);
+  const [cols, setCols] = useState(5), [rows, setRows] = useState(5), [secs, setSecs] = useState(120);
+  const [paused, setPaused] = useState(false);
   const list = useSourceList(src, bank);
   const [g, setG] = useState(null);
   const [open, setOpen] = useState(null);
-  const [left] = useCountdown(open ? secs : 0, !!open && !open.reveal && secs > 0, () => setOpen((o) => o && { ...o, reveal: true }));
+  const [left, setLeft] = useCountdown(open ? secs : 0, !!open && !open.reveal && !open.timeUp && !paused && secs > 0, () => { setOpen((o) => o && { ...o, timeUp: true }); beep("bad"); }, open ? open.c + "-" + open.r : "");
   const done = !!g && g.board.every((c) => c.cells.every((x) => x.used));
   useEffect(() => { if (done) { confetti(); beep("win"); } }, [done]);
   const start = () => { setG({ board: buildBoard(list, isOrdered(src), cols, rows), scores: teams.map(() => 0), turn: 0 }); beep("ok"); };
@@ -42,7 +43,7 @@ export function Board() {
       <TeamsSetup teams={teams} setTeams={setTeams} />
       <div className="setup-row"><b>Tamaño</b><div className="row"><select className="inp" style={{ width: 130 }} value={cols} onChange={(e) => setCols(Number(e.target.value))}>{[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} columnas</option>)}</select>
         <select className="inp" style={{ width: 120 }} value={rows} onChange={(e) => setRows(Number(e.target.value))}>{[3, 4, 5].map((n) => <option key={n} value={n}>{n} filas</option>)}</select>
-        <select className="inp" style={{ width: 160 }} value={secs} onChange={(e) => setSecs(Number(e.target.value))}>{[0, 30, 45, 60, 90].map((n) => <option key={n} value={n}>{n ? `${n} s por pregunta` : "Sin tiempo"}</option>)}</select></div></div>
+        <TimeSelect value={secs} onChange={setSecs} /></div></div>
     </GameIntro>
   );
 
@@ -65,15 +66,15 @@ export function Board() {
         {!open && (
           <div className="board-grid" style={{ gridTemplateColumns: `repeat(${g.board.length}, 1fr)` }}>
             {g.board.map((c) => <div key={c.name} className="board-cat" style={{ background: c.color, color: "#fff" }}>{c.name}</div>)}
-            {Array.from({ length: maxCells }, (_, r) => g.board.map((c, ci) => c.cells[r] ? <button key={ci + "-" + r} className="board-cell" disabled={c.cells[r].used} onClick={() => { setOpen({ c: ci, r, reveal: false, pick: null, struck: [] }); beep("tick"); }}>{(r + 1) * 100}</button> : <span key={ci + "-" + r} />))}
+            {Array.from({ length: maxCells }, (_, r) => g.board.map((c, ci) => c.cells[r] ? <button key={ci + "-" + r} className="board-cell" disabled={c.cells[r].used} onClick={() => { setOpen({ c: ci, r, reveal: false, pick: null, struck: [] }); setPaused(false); beep("tick"); }}>{(r + 1) * 100}</button> : <span key={ci + "-" + r} />))}
           </div>
         )}
         {open && (() => { const q = g.board[open.c].cells[open.r].q; return (<>
           <div className="row mid"><span className="pill" style={{ "--pc": "#f2b705" }}>{g.board[open.c].name} · {(open.r + 1) * 100} pts · turno de {teams[g.turn]}</span></div>
-          {secs > 0 && !open.reveal && <div className={`timer-bar ${left <= 10 ? "low" : ""}`}><i style={{ width: (left / secs) * 100 + "%" }} /></div>}
+          {secs > 0 && !open.reveal && !open.timeUp && <TimerPanel left={left} secs={secs} setLeft={setLeft} setSecs={setSecs} paused={paused} setPaused={setPaused} />}<TimeUp show={open.timeUp && !open.reveal} />
           <BigQuestion q={q} ctx={bank.ctx} pick={open.pick} setPick={(i) => setOpen({ ...open, pick: i })} reveal={open.reveal} struck={open.struck} setStruck={(s) => setOpen({ ...open, struck: s })} />
           <div className="row mid">
-            {!open.reveal ? <button className="btn btn-pencil btn-lg" onClick={() => { setOpen({ ...open, reveal: true }); beep(open.pick === q.k ? "ok" : "tick"); }}><Eye size={18} /> Revelar</button>
+            {!open.reveal ? <button className="btn btn-pencil btn-lg" onClick={() => { setOpen({ ...open, reveal: true }); beep(open.pick === q.k ? "ok" : "tick"); }}><Eye size={18} /> Ya respondieron · Mostrar respuesta</button>
               : <>{teams.map((t, i) => <button key={i} className="btn btn-pencil" onClick={() => award(i)}>+{(open.r + 1) * 100} a {t}</button>)}<button className="btn btn-chalk" onClick={() => award(null)}>Nadie acertó</button></>}
           </div></>); })()}
       </div>

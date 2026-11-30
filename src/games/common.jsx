@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, X } from "lucide-react";
 import { SourceSetup, defaultSource } from "../components/Picker";
@@ -93,14 +93,46 @@ export function BigQuestion({ q, ctx, pick, setPick, reveal, hidden = [], struck
   );
 }
 
-export function useCountdown(seconds, running, onEnd) {
+export function useCountdown(seconds, running, onEnd, resetKey) {
+  // "armed" evita que el contador dispare onEnd al abrir una pregunta nueva
+  // (antes el estado arrancaba en 0 y revelaba la respuesta de inmediato).
   const [left, setLeft] = useState(seconds);
-  useEffect(() => setLeft(seconds), [seconds]);
+  const armed = useRef(false);
+  useEffect(() => { setLeft(seconds); armed.current = false; }, [seconds, resetKey]);
   useEffect(() => {
     if (!running) return;
-    if (left <= 0) { onEnd?.(); return; }
+    if (left <= 0) { if (armed.current) { armed.current = false; onEnd?.(); } return; }
+    armed.current = true;
     const t = setTimeout(() => setLeft((l) => l - 1), 1000);
     return () => clearTimeout(t);
   }, [running, left]); // eslint-disable-line
   return [left, setLeft];
+}
+
+export function TimeUp({ show }) {
+  return show ? <div className="time-up">⏰ ¡Se acabó el tiempo! Pide las respuestas y luego muestra la correcta.</div> : null;
+}
+
+export const TIME_OPTS = [0, 30, 60, 90, 120, 150, 180, 240, 300];
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+export const timeLabel = (n) => (!n ? "Sin tiempo" : n < 60 ? `${n} s por pregunta` : `${n / 60} min por pregunta`.replace(".5 min", " min 30 s").replace("1 min por", "1 min por"));
+
+export function TimeSelect({ value, onChange, opts = TIME_OPTS, style }) {
+  return <select className="inp" style={{ width: 200, ...style }} value={value} onChange={(e) => onChange(Number(e.target.value))}>{opts.map((n) => <option key={n} value={n}>{timeLabel(n)}{n === 120 ? " (como el ICFES)" : ""}</option>)}</select>;
+}
+
+/* Cronómetro en juego: tiempo grande, barra, pausa, +30 s y cambio de tiempo sin salir. */
+export function TimerPanel({ left, secs, setLeft, setSecs, paused, setPaused, opts }) {
+  if (!secs) return null;
+  return (
+    <div className="timer-panel">
+      <div className={`timer-num ${left <= 10 ? "low" : ""}`}>⏱ {fmtTime(left)}{paused && <small> · en pausa</small>}</div>
+      <div className={`timer-bar ${left <= 10 ? "low" : ""}`}><i style={{ width: Math.min(100, (left / secs) * 100) + "%" }} /></div>
+      <div className="timer-tools">
+        <button className="stage-btn" onClick={() => setPaused(!paused)}>{paused ? "▶ Seguir" : "⏸ Pausa"}</button>
+        <button className="stage-btn" onClick={() => setLeft((l) => l + 30)}>+30 s</button>
+        {setSecs && <TimeSelect value={secs} onChange={setSecs} opts={(opts || TIME_OPTS).filter(Boolean)} style={{ width: 190, padding: "6px 10px" }} />}
+      </div>
+    </div>
+  );
 }
