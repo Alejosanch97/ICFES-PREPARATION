@@ -19,6 +19,8 @@ import { Millionaire } from "./games/Millionaire";
 import { Board } from "./games/Board";
 import { Wheel } from "./games/Wheel";
 import { Duel } from "./games/Duel";
+import { Cuadernillos } from "./pages/Cuadernillos";
+import { Repaso } from "./pages/Repaso";
 
 const guard = (el) => <RequireAuth>{el}</RequireAuth>;
 
@@ -46,6 +48,8 @@ export const router = createBrowserRouter([
       { path: "simulacro", element: <Simulacro /> },
       { path: "examen", element: <Examen /> },
       { path: "juegos", element: <GamesHub /> },
+      { path: "cuadernillos", element: <Cuadernillos /> },
+      { path: "repaso", element: <Repaso /> },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },

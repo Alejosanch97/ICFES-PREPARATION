@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Upload, Trash2, Pencil, Download, FolderPlus, FileText, Table2 } from "lucide-react";
 import { useStore } from "../store";
 import { isDemo } from "../api";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { topicsOf, getTopic } from "../data/topics";
 import { fromSheet } from "../data/bank";
 import { PageHead, L } from "../components/ui";
@@ -107,7 +107,7 @@ export function MyQuestions() {
         <form className="card form" onSubmit={save} style={{ "--gc": a.color }}>
           <h3 className="row"><Plus size={18} /> {f.Id ? "Editar pregunta" : "Nueva pregunta"}</h3>
           <div className="form-row">
-            <label><span>Prueba</span><select value={f.Area} onChange={(e) => setArea(e.target.value)}>{AREAS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+            <label><span>Prueba</span><select value={f.Area} onChange={(e) => setArea(e.target.value)}>{ALL_AREAS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
             <label><span>Tema</span><select value={f.Tema} onChange={(e) => set("Tema", e.target.value)}>{topicsOf(f.Area).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></label>
           </div>
           <div className="form-row">
@@ -132,7 +132,7 @@ export function MyQuestions() {
           <h3 className="row"><Upload size={18} /> Carga rápida</h3>
           <p className="small muted" style={{ margin: 0 }}>Pega muchas preguntas a la vez. Se detecta solo el formato: <b>bloques</b> (P:, A), B)… y * en la correcta) o <b>tabla</b> copiada de Excel/Sheets o separada por <code>|</code>.</p>
           <div className="form-row">
-            <label><span>Prueba</span><select value={qBase.Area} onChange={(e) => setQBase({ ...qBase, Area: e.target.value, Tema: topicsOf(e.target.value)[0].id, Competencia: areaOf(e.target.value).competencias[0].code })}>{AREAS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
+            <label><span>Prueba</span><select value={qBase.Area} onChange={(e) => setQBase({ ...qBase, Area: e.target.value, Tema: topicsOf(e.target.value)[0].id, Competencia: areaOf(e.target.value).competencias[0].code })}>{ALL_AREAS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
             <label><span>Tema por defecto</span><select value={qBase.Tema} onChange={(e) => setQBase({ ...qBase, Tema: e.target.value })}>{topicsOf(qBase.Area).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></label>
             <label><span>Nivel</span><select value={qBase.Nivel} onChange={(e) => setQBase({ ...qBase, Nivel: Number(e.target.value) })}><option value={1}>Básico</option><option value={2}>Medio</option><option value={3}>Avanzado</option></select></label>
           </div>
@@ -152,7 +152,7 @@ export function MyQuestions() {
       <div className="row between" style={{ marginTop: 30 }}>
         <h2 className="block-title" style={{ margin: 0 }}>Preguntas guardadas ({myQuestions.length})</h2>
         <div className="row">
-          <div className="chips"><button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>Todas</button>{AREAS.map((x) => <button key={x.id} className={filter === x.id ? "on" : ""} style={{ "--fc": x.color }} onClick={() => setFilter(x.id)}>{x.corto}</button>)}</div>
+          <div className="chips"><button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>Todas</button>{ALL_AREAS.map((x) => <button key={x.id} className={filter === x.id ? "on" : ""} style={{ "--fc": x.color }} onClick={() => setFilter(x.id)}>{x.corto}</button>)}</div>
           <label className="check"><input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Solo mías</label>
           {shown.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setCollect(shown.map((q) => "own-" + q.Id))}><FolderPlus size={14} /> Todas a colección</button>}
         </div>

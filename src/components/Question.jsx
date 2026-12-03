@@ -5,10 +5,38 @@ import { areaOf, compName } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { contextOf } from "../data/bank";
 import { AreaPill, Lvl, Pill, L } from "./ui";
+import { addErrors } from "../data/repaso";
+
+
+/* Figuras en cuadrícula (Análisis de la imagen · UNAL) */
+function GridFig({ cells, n, label, axis, size = 92 }) {
+  const c = size / n;
+  return (
+    <figure className="gridfig">
+      <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} width={size + 8} height={size + 8}>
+        {cells.map((v, i) => <rect key={i} x={(i % n) * c} y={Math.floor(i / n) * c} width={c} height={c} fill={v ? "#1f2328" : "#fff"} stroke="#9a9384" strokeWidth="1" />)}
+        <rect x="0" y="0" width={size} height={size} fill="none" stroke="#1f2328" strokeWidth="2" />
+        {axis === "v" && <line x1={size / 2} x2={size / 2} y1={-4} y2={size + 4} stroke="#c93b3b" strokeWidth="2.5" strokeDasharray="5 3" />}
+        {axis === "h" && <line y1={size / 2} y2={size / 2} x1={-4} x2={size + 4} stroke="#c93b3b" strokeWidth="2.5" strokeDasharray="5 3" />}
+      </svg>
+      {label && <figcaption>{label}</figcaption>}
+    </figure>
+  );
+}
+function GridsChart({ g }) {
+  return (
+    <div className="qchart grids-chart">
+      <div className="grids-row">{g.show.map((f, i) => <GridFig key={i} {...f} n={g.n} />)}<span className="grids-sep">→</span>
+        {g.opts.map((cells, i) => <GridFig key={"o" + i} cells={cells} n={g.n} label={"Figura " + "ABCD"[i]} size={78} />)}</div>
+    </div>
+  );
+}
 
 /* ---------- gráficas y tablas embebidas en las preguntas ---------- */
 export function QChart({ g, dark }) {
   if (!g) return null;
+  if (g.type === "grids") return <GridsChart g={g} />;
+  if (g.type === "svg") return <div className="qchart qsvg">{g.title && <p className="tt">{g.title}</p>}<div dangerouslySetInnerHTML={{ __html: g.svg }} /></div>;
   if (g.type === "table") {
     return (
       <div className="qchart">
@@ -59,10 +87,10 @@ export function ContextBox({ q, ctx, dark }) {
   const c = contextOf(q, ctx || {});
   const [open, setOpen] = useState(false);
   if (!c) return null;
-  if (dark) return <div className="gq-ctx">{c.ti && <h5>{c.ti}{c.genero ? ` · ${c.genero}` : ""}</h5>}{c.b}</div>;
+  if (dark) return <div className="gq-ctx">{c.ti && <h5>{c.ti}{c.genero ? ` · ${c.genero}` : ""}</h5>}{c.b}{c.g && <QChart g={c.g} dark />}</div>;
   return (
     <div className={`ctxbox ${open ? "open" : ""}`} style={{ "--gc": areaOf(q.area).color }}>
-      <h5>{c.ti}{c.genero ? ` · ${c.genero}` : ""}</h5>{c.b}
+      <h5>{c.ti}{c.genero ? ` · ${c.genero}` : ""}</h5>{c.b}{c.g && <QChart g={c.g} />}
       {String(c.b).length > 700 && <div><button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={() => setOpen(!open)}>{open ? "Ver menos" : "Ver texto completo"}</button></div>}
     </div>
   );
@@ -83,7 +111,7 @@ export function QuestionCard({ q, ctx, index, onCollect, onProject, mode = "prac
         <div className="qcard-head">
           {onSelect && <input type="checkbox" checked={!!selected} onChange={() => onSelect(q)} style={{ width: 18, height: 18, accentColor: a.color }} title="Seleccionar" />}
           {index != null && <span className="mono muted">#{index}</span>}
-          <AreaPill area={q.area} />
+          <AreaPill area={q.area} />{q.r && <span className="badge-real">Tipo examen real</span>}
           {q.c && <Pill color={a.color}>{q.c} · {compName(q.area, q.c).split(" ").slice(0, 3).join(" ")}</Pill>}
           {topic && <span className="small muted">{topic.nombre}</span>}
           {q.own && <Pill color="#b8741a">Propia</Pill>}
@@ -98,7 +126,7 @@ export function QuestionCard({ q, ctx, index, onCollect, onProject, mode = "prac
         {q.o.map((o, i) => {
           const cls = revealed ? (i === q.k ? "right" : i === pick ? "wrong" : "") : pick === i ? "picked" : "";
           return (
-            <button key={i} className={`opt ${cls} ${struck.includes(i) && !revealed ? "struck" : ""}`} disabled={revealed && mode !== "answers"} onClick={() => !revealed && setPick(i)}>
+            <button key={i} className={`opt ${cls} ${struck.includes(i) && !revealed ? "struck" : ""}`} disabled={revealed && mode !== "answers"} onClick={() => { if (revealed) return; setPick(i); if (i !== q.k && mode === "practice") addErrors([q], "banco"); }}>
               <span className={`bub ${revealed ? (i === q.k ? "ok" : i === pick ? "no" : "") : pick === i ? "on" : ""}`}>{L[i]}</span>
               <span className="t">{o}</span>
               {!revealed && <span className="x" role="button" title="Tachar (descartar)" onClick={(e) => toggleStrike(i, e)}>✕</span>}

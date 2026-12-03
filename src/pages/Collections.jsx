@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ArrowUp, ArrowDown, X, Trash2, Hand, Gamepad2, Timer, Share2, Pencil, Check, Shuffle } from "lucide-react";
 import { useStore } from "../store";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { useBank, shuffle } from "../data/bank";
 import { QuestionPicker } from "../components/Picker";
 import { PageHead } from "../components/ui";
@@ -47,7 +47,7 @@ function ColCard({ c, byId, mine }) {
 
 export function Collections() {
   const { collections, user, saveCollection } = useStore();
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const [name, setName] = useState(""), [area, setArea] = useState(""), [pick, setPick] = useState(false);
   const me = String(user?.Email).toLowerCase();
   const mine = collections.filter((c) => String(c.Email).toLowerCase() === me);
@@ -59,7 +59,7 @@ export function Collections() {
       <div className="card" style={{ marginBottom: 22 }}>
         <div className="row">
           <Plus size={18} /><input className="inp grow" placeholder="Nombre de la nueva colección" value={name} onChange={(e) => setName(e.target.value)} />
-          <select className="inp" style={{ maxWidth: 200 }} value={area} onChange={(e) => setArea(e.target.value)}><option value="">Varias pruebas</option>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>
+          <select className="inp" style={{ maxWidth: 200 }} value={area} onChange={(e) => setArea(e.target.value)}><option value="">Varias pruebas</option>{ALL_AREAS.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>
           <button className="btn btn-pencil" onClick={() => setPick(true)}><Hand size={16} /> Crear eligiendo preguntas</button>
           <button className="btn btn-ghost" onClick={() => create([])}>Crear vacía</button>
         </div>

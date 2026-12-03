@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search, FolderPlus, Gamepad2, X, Download } from "lucide-react";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { topicsOf } from "../data/topics";
 import { useBank, filterBank } from "../data/bank";
 import { QuestionCard, ProjectedQuestion } from "../components/Question";
@@ -15,7 +15,7 @@ export function BankPage() {
   const nav = useNavigate();
   const [area, setArea] = useState(sp.get("area") || "mat");
   const [temas, setTemas] = useState([]), [comps, setComps] = useState([]), [niveles, setNiveles] = useState([]);
-  const [text, setText] = useState(""), [onlyMine, setOnlyMine] = useState(false), [mode, setMode] = useState("practice");
+  const [text, setText] = useState(""), [onlyMine, setOnlyMine] = useState(false), [onlyReal, setOnlyReal] = useState(false), [mode, setMode] = useState("practice");
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState([]);
   const [collect, setCollect] = useState(null);
@@ -24,7 +24,7 @@ export function BankPage() {
   const a = areaOf(area);
   useEffect(() => { setTemas([]); setComps([]); setPage(1); }, [area]);
   useEffect(() => setPage(1), [temas, comps, niveles, text, onlyMine]);
-  const list = useMemo(() => filterBank(bank.items, { temas, comps, niveles, text, onlyMine }), [bank.items, temas, comps, niveles, text, onlyMine]);
+  const list = useMemo(() => filterBank(bank.items, { temas, comps, niveles, text, onlyMine, onlyReal }), [bank.items, temas, comps, niveles, text, onlyMine, onlyReal]);
   const cnt = (fn) => bank.items.filter(fn).length;
   const tog = (arr, set, v) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const shown = list.slice((page - 1) * PAGE, page * PAGE);
@@ -42,13 +42,14 @@ export function BankPage() {
       <PageHead kicker="Banco de preguntas tipo ICFES" title="Banco de preguntas" sub="Filtra por prueba, tema, competencia y nivel. Practica, revela la respuesta con su explicación y tip, proyecta en el tablero o arma colecciones para tus juegos." color={a.color}>
         <button className="btn btn-ghost" onClick={exportCsv}><Download size={16} /> Exportar CSV</button>
       </PageHead>
-      <div className="chips" style={{ marginBottom: 16 }}>{AREAS.map((x) => <button key={x.id} className={area === x.id ? "on" : ""} style={{ "--fc": x.color }} onClick={() => setArea(x.id)}>{x.nombre}</button>)}</div>
+      <div className="chips" style={{ marginBottom: 16 }}>{ALL_AREAS.map((x) => <button key={x.id} className={area === x.id ? "on" : ""} style={{ "--fc": x.color }} onClick={() => setArea(x.id)}>{x.nombre}</button>)}</div>
       <div className="bank-layout">
         <aside className="filters">
           <div className="card"><h4>Tema</h4><div className="filter-list">{topicsOf(area).map((t) => <label key={t.id}><input type="checkbox" checked={temas.includes(t.id)} onChange={() => tog(temas, setTemas, t.id)} />{t.nombre}<small>{cnt((q) => q.t === t.id)}</small></label>)}</div></div>
           <div className="card"><h4>{area === "ing" ? "Parte" : "Competencia"}</h4><div className="filter-list">{a.competencias.map((c) => <label key={c.code}><input type="checkbox" checked={comps.includes(c.code)} onChange={() => tog(comps, setComps, c.code)} />{c.nombre}<small>{cnt((q) => q.c === c.code)}</small></label>)}</div></div>
           <div className="card"><h4>Nivel</h4><div className="filter-list">{[1, 2, 3].map((n) => <label key={n}><input type="checkbox" checked={niveles.includes(n)} onChange={() => tog(niveles, setNiveles, n)} />{["", "Básico", "Medio", "Avanzado"][n]}<small>{cnt((q) => q.n === n)}</small></label>)}</div>
-            <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />Solo preguntas de profes</label></div>
+            <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />Solo preguntas de profes</label>
+            <label className="check"><input type="checkbox" checked={onlyReal} onChange={(e) => setOnlyReal(e.target.checked)} />Solo «tipo examen real» ({cnt((q) => q.r)})</label></div>
         </aside>
         <div>
           <div className="bank-bar">

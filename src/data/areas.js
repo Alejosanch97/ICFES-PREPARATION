@@ -100,7 +100,34 @@ export const AREAS = [
   },
 ];
 
-export const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
+/* =====================================================================
+   SECCIÓN EXTRA: Examen de admisión de la Universidad Nacional (UNAL).
+   No suma al puntaje global del Saber 11; aparece en banco, juegos,
+   colecciones y simulacros como una «prueba» más.
+   ===================================================================== */
+export const UNAL = {
+  id: "unal", nombre: "Admisión UNAL", corto: "UNAL", color: "#3f5f2a", soft: "#e3ead6", glyph: "⌘", preguntas: 120, peso: "—", extra: true,
+  lema: "Un solo texto, muchas disciplinas: leer, calcular, razonar y ver.",
+  competencias: [
+    { code: "AT", nombre: "Análisis textual", pct: 33, afirmacion: "Comprende textos largos y responde preguntas de lectura, vocabulario y de otras áreas a partir de ellos.", evidencias: ["Identifica tipo de texto, intención y tesis.", "Interpreta vocabulario, conectores y relaciones gramaticales.", "Usa datos del texto para resolver problemas de ciencias, matemáticas y sociales."] },
+    { code: "MA", nombre: "Matemáticas", pct: 17, afirmacion: "Resuelve problemas de aritmética, álgebra, geometría, trigonometría, funciones y probabilidad sin calculadora.", evidencias: ["Opera con potencias, logaritmos y radicales.", "Resuelve ecuaciones, sistemas e inecuaciones.", "Interpreta funciones y figuras geométricas."] },
+    { code: "CN", nombre: "Ciencias naturales", pct: 17, afirmacion: "Aplica conceptos de química, física y biología.", evidencias: ["Nomenclatura, estequiometría y redox.", "Cinemática, dinámica y energía.", "Célula, microorganismos y ecología."] },
+    { code: "CS", nombre: "Ciencias sociales y filosofía", pct: 17, afirmacion: "Relaciona historia, geografía, economía, filosofía y lógica.", evidencias: ["Ubica procesos históricos de Colombia y del mundo.", "Interpreta fenómenos geográficos y económicos.", "Aplica reglas de lógica proposicional."] },
+    { code: "AI", nombre: "Análisis de la imagen", pct: 17, afirmacion: "Visualiza y transforma figuras en el plano y en el espacio.", evidencias: ["Superpone figuras.", "Aplica simetrías y rotaciones.", "Reconoce figuras iguales y diferentes."] },
+  ],
+  componentes: [{ n: "Análisis textual", pct: "40 preg." }, { n: "Matemáticas", pct: "20 preg." }, { n: "Ciencias naturales", pct: "20 preg." }, { n: "Ciencias sociales", pct: "20 preg." }, { n: "Análisis de la imagen", pct: "20 preg." }],
+  contextos: ["120 preguntas", "3 h 30 min", "Sin calculadora", "4 opciones por pregunta"],
+  niveles: [
+    { n: "Por reforzar", r: "0 – 40", d: "Responde preguntas literales; le falta método en matemáticas e imagen." },
+    { n: "En camino", r: "41 – 60", d: "Comprende el texto y resuelve problemas de un paso." },
+    { n: "Competitivo", r: "61 – 80", d: "Integra áreas y resuelve problemas de varios pasos." },
+    { n: "Alto", r: "81 – 100", d: "Domina las cinco áreas con rapidez y precisión." },
+  ],
+  claves: ["Son 120 preguntas en 3 h 30 min: menos de 2 minutos por pregunta.", "El texto largo del inicio trae preguntas de TODAS las áreas: léelo con atención una sola vez.", "Análisis de la imagen se entrena: practica giros, simetrías y superposiciones."],
+};
+export const ALL_AREAS = [...AREAS, UNAL];
+
+export const AREA = Object.fromEntries(ALL_AREAS.map((a) => [a.id, a]));
 export const areaOf = (id) => AREA[id] || AREAS[0];
 export const compName = (area, code) => areaOf(area).competencias.find((c) => c.code === code)?.nombre || code;
 

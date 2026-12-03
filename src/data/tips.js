@@ -166,6 +166,15 @@ export const TIPS = [
   X("i-33", "ing", "examen", "Partes 1-5 con 3 opciones", "Adivinar ya es 33 %", "En las partes con tres opciones, descartar una sola deja un 50 % de acierto.", "", "i-p2"),
   X("i-parafrasis", "ing", "trampa", "La trampa de las palabras copiadas", "Parte 5: busca el SENTIDO", "La opción que repite más palabras del texto no siempre es la correcta; la correcta suele parafrasear.", "", "i-p5"),
   X("i-however", "ing", "atajo", "However = giro", "Contraste o matiz", "Después de «However» suele venir la idea que el autor quiere destacar.", "", "i-p6"),
+  // ---------- ADMISIÓN UNAL ----------
+  X("u-reloj", "unal", "examen", "El reloj de la Nacional", "120 preguntas en 210 minutos = 1 min 45 s cada una", "La UNAL da menos tiempo por pregunta que el Saber 11. Las de imagen y verbales son rápidas: úsalas para ganar minutos para el texto largo.", "", "u-texto"),
+  X("u-ancla", "unal", "atajo", "La casilla ancla", "Sigue una sola esquina en giros y espejos", "En análisis de la imagen, elige una casilla fácil y mira a dónde va. Descartas 2 o 3 opciones en segundos.", "Si la esquina superior izquierda gira 90° horario, termina arriba a la derecha.", "u-img"),
+  X("u-ponens", "unal", "mnemo", "Ponens pone, tollens quita", "p→q y p ⇒ q · p→q y no q ⇒ no p", "Modus ponens afirma la causa; modus tollens niega el efecto. Afirmar el efecto para concluir la causa es una falacia.", "«Si estudio apruebo. Aprobé. Luego estudié» → falacia.", "u-soc"),
+  X("u-opg", "unal", "mnemo", "Oxida Pierde, Reduce Gana", "OPRG: el oxidante se reduce", "Quien pierde electrones se oxida (es el reductor); quien los gana se reduce (es el oxidante).", "", "u-cie"),
+  X("u-puente", "unal", "atajo", "Frase-puente para analogías", "«X es a Y como…» → arma una oración", "Convierte el primer par en una frase («la tregua es una pausa en la guerra») y aplícala a cada opción.", "Heraldo : mensaje :: cartero : correspondencia", "u-verbal"),
+  X("u-raices", "unal", "atajo", "Raíces sin resolver", "Suma = −b/a · Producto = c/a", "No necesitas la fórmula general para saber cuánto suman o multiplican las soluciones de una cuadrática.", "2x² − 7x + 3 = 0 → producto 3/2", "u-mat"),
+  X("u-todos", "unal", "trampa", "Negar «todos»", "No todos = alguno no · ¬(alguno no) = todos", "La negación de «todos son» NO es «ninguno es». Es «al menos uno no es».", "", "u-soc"),
+  X("u-texto1", "unal", "examen", "Una lectura, muchas áreas", "Subraya cifras, fechas y términos técnicos", "Del texto largo saldrán preguntas de química, mate e historia. Subrayar los datos en la primera lectura te evita releer todo.", "", "u-texto"),
 ];
 
 export const tipsOf = (area) => TIPS.filter((t) => t.area === area);

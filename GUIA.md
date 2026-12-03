@@ -224,6 +224,52 @@ También puedes descargar la **Plantilla CSV** y pegar filas directamente en la 
 cd tools/generador-banco && mkdir -p out
 for f in mat cie lec soc ing; do python3 $f.py; done
 python3 build_bank.py      # escribe src/data/bank/*.json
+python3 real/build_real.py # agrega las preguntas «tipo examen real» y genera unal.json
 ```
 
 > Si cambias los generadores, los ids pueden moverse y algunas colecciones apuntarían a otras preguntas.
+
+
+---
+
+## 7. Novedades: tipo examen real, UNAL y cuadernillos
+
+- **Preguntas «tipo examen real»** (150 nuevas, 30 por prueba): originales, modeladas sobre los tipos de
+  pregunta, competencias y trampas de los cuadernillos liberados. En el Banco se filtran con
+  «Solo tipo examen real» y llevan una etiqueta verde. Fuente: `tools/generador-banco/real/r_*.py`.
+- **Admisión UNAL** (sección extra, 120 preguntas originales): análisis textual con dos textos largos
+  interdisciplinarios, matemáticas, ciencias, sociales/filosofía/lógica y análisis de la imagen (figuras en
+  cuadrícula generadas y verificadas por código). Tiene página propia, 6 temas con presentación, trucos y
+  el **Simulacro UNAL completo** (120 preguntas · 3 h 30 min). No suma al puntaje global del Saber 11.
+- **Cuadernillos reales** (menú «Cuadernillos reales»): el profe sube el PDF de un cuadernillo o pega un
+  enlace de Drive, lo proyecta y marca las respuestas del grupo con 2 min por pregunta (pausa, +30 s,
+  cambio de tiempo). «Mostrar respuesta» revela la clave y «Terminar y calificar» da el resultado y lo
+  guarda en la hoja Simulacros. El PDF se guarda solo en ese navegador (IndexedDB); no va al repositorio.
+  Incluye las claves de los cuadernillos 2 del Icfes de Ciencias, Sociales y Lectura Crítica.
+- **Apps Script:** para que los profes puedan crear preguntas propias de UNAL, vuelve a desplegar
+  `Code.gs` (ahora acepta el área `unal`).
+
+
+---
+
+## 8. Versión 5: banco depurado y más parecido al examen
+
+- **Depuración automática** (`tools/generador-banco/real/build_real.py`): de cada plantilla generada se
+  conservan máximo 2 variantes (3 en Inglés) y se limitan los temas que estaban inflados (conectores
+  sueltos, perspectivas, sistémico, cinemática). Las explicaciones genéricas ahora empiezan con la
+  respuesta correcta.
+- **Lectura Crítica: 70 textos** (41 nuevos): literarios clásicos de dominio público (Cervantes, Bécquer,
+  Sor Juana, Martí, Darío, Esopo), filosóficos en traducción libre (Platón, Epicuro, Séneca, Descartes,
+  Hobbes, Rousseau, Hume, Wollstonecraft, Thoreau, Pascal, Mill, Bacon), informativos originales
+  (noticia, columna, reseña, carta, entrevista, divulgación, reglamento) y discontinuos (tablas,
+  infografías, caricaturas, etiquetas, carteles). Cada pregunta tiene explicación propia.
+- **Ciencias: ~80 situaciones nuevas** con modelos (partículas, circuitos, fuerzas, rayos, red trófica,
+  célula, Punnett), gráficas, tablas y diseño experimental.
+- **Matemáticas: 30 preguntas con figura** (áreas compuestas, Pitágoras, ángulos, semejanza, plano
+  cartesiano, gráficas, ruletas, sectores).
+- **Sociales: ~50 preguntas nuevas** con fuentes (Constitución arts. 1, 13 y 86; Declaración de 1789;
+  Carta de Jamaica), casos con actores, datos y mecanismos de participación.
+- **Simulacro con tiempo por pregunta**: cronómetro de la pregunta actual, promedio por prueba, las
+  preguntas donde más se demoraron y alerta de respuestas apresuradas.
+- **Repasar mis errores** (menú): repetición espaciada (1, 3, 7, 14 y 30 días). Entran las preguntas
+  falladas en simulacros y al practicar en el banco. Se guarda en el navegador.

@@ -12,7 +12,7 @@ const FEATS = [
   [Sparkles, "#6b4fbb", "Trucoteca", `${TIPS.length} mnemotecnias, atajos y estrategias de descarte: «Coca con Hielo», «Pájaros Volando», «P de Podio»…`],
   [FlaskConical, "#17866b", "Laboratorio", `${SIMS.length} simulaciones: gases, circuitos, círculo unitario, Punnett, conectores, mecanismos de participación…`],
   [Gamepad2, "#c93b3b", "Juegos para el salón", "¿Quién quiere ser 500?, Tablero, Ruleta y Duelo relámpago, con preguntas que TÚ eliges."],
-  [Library, "#b8741a", "+2.500 preguntas", "≈ 500 por prueba, alineadas a competencias del Icfes, con explicación y tip en cada una."],
+  [Library, "#b8741a", "+2.000 preguntas", "≈ 400 por prueba, sin repetidas, alineadas a competencias del Icfes, con explicación y tip en cada una."],
   [Layers, "#1f2328", "Colecciones", "Arma sets ordenados para tu clase y úsalos en juegos y simulacros."],
   [PencilLine, "#2b59c3", "Carga rápida", "Pega preguntas desde Excel o con un formato simple: llegan a tu Google Sheet."],
   [Timer, "#17866b", "Simulacros", "Con cronómetro, hoja de respuestas y resultados por competencia."],
@@ -38,7 +38,7 @@ export function Landing() {
             <a className="btn btn-ghost btn-lg" href="#que">Ver qué trae</a>
           </div>
           <div className="land-stats">
-            <div><b>2.523</b><span>preguntas con tip</span></div>
+            <div><b>+2.000</b><span>preguntas con tip</span></div>
             <div><b>{TOPICS.length}</b><span>temas presentables</span></div>
             <div><b>{TIPS.length}</b><span>trucos</span></div>
             <div><b>{SIMS.length}</b><span>simulaciones</span></div>

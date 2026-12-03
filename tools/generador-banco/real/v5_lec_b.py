@@ -1,0 +1,125 @@
+"""Lectura Crítica v5 (B): textos filosóficos de autores clásicos (dominio público), en traducción libre y adaptada."""
+from lechelp import text, qs
+TL = " (dominio público · traducción libre y adaptada)"
+
+x = text("l5-socrates", "Una vida sin examen", "filosofico", """
+Quizá alguno de ustedes diga: «Sócrates, ¿no podrías vivir tranquilo, callado, lejos de nosotros, sin molestar a nadie?». Esto es lo más difícil de hacerles entender. Si les digo que callar sería desobedecer al dios, no me creerán y pensarán que bromeo. Y si les digo que el mayor bien para un ser humano es conversar cada día sobre la virtud y sobre los demás temas en que me oyen examinarme a mí mismo y a otros, y que una vida sin examen no merece ser vivida por un hombre, me creerán todavía menos.
+""", genero="Platón, Apología de Sócrates" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "¿Qué le piden a Sócrates, según el texto?", ["Que deje de examinar y cuestionar a los demás y viva en silencio.", "Que enseñe en una escuela.", "Que obedezca al dios.", "Que escriba sus ideas en un libro."], "La pregunta imaginada es si podría «vivir tranquilo, callado… sin molestar a nadie»."),
+ ("A3", "l-filo", 3, "La frase «una vida sin examen no merece ser vivida» significa que", ["vivir sin reflexionar sobre uno mismo y sobre cómo vivir es vivir de forma incompleta.", "las personas deben presentar exámenes escritos.", "solo los filósofos merecen vivir.", "hay que evitar las conversaciones difíciles."], "El «examen» es la reflexión crítica sobre la virtud y la propia vida."),
+ ("A3", "l-voces", 2, "Sócrates anticipa que sus oyentes", ["no le creerán ninguna de sus razones.", "estarán de acuerdo con él.", "lo admirarán por su valentía.", "lo dejarán hablar sin interrumpir."], "Dice «no me creerán» y «me creerán todavía menos»."),
+ ("A3", "l-intertext", 3, "¿Cuál de las siguientes prácticas escolares está más cerca de la idea de Sócrates?", ["Un debate en el que los estudiantes cuestionan sus propias opiniones con preguntas.", "Memorizar fechas para un examen.", "Copiar un resumen del tablero.", "Repetir una definición sin discutirla."], "El examen socrático es dialogar y preguntar para revisar lo que creemos."),
+])
+
+x = text("l5-epicuro", "La muerte no es nada para nosotros", "filosofico", """
+Acostúmbrate a pensar que la muerte no es nada para nosotros, porque todo bien y todo mal residen en la sensación, y la muerte es precisamente la privación de sensación. Por eso es necio quien dice temer a la muerte, no porque le vaya a doler cuando llegue, sino porque le duele esperarla. Lo que no perturba cuando está presente, sin razón aflige mientras se espera. Así, el más terrible de los males, la muerte, no es nada para nosotros: mientras nosotros somos, la muerte no está, y cuando la muerte está, nosotros ya no somos.
+""", genero="Epicuro, Carta a Meneceo" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "¿En qué se apoya Epicuro para afirmar que la muerte no es nada para nosotros?", ["En que todo bien y todo mal dependen de la sensación, y con la muerte no hay sensación.", "En que el alma es inmortal.", "En que la muerte no existe.", "En que los dioses nos protegen."], "Premisa: bien y mal están en la sensación; la muerte es ausencia de sensación."),
+ ("A3", "l-falacias", 3, "Según el texto, el temor a la muerte es irracional porque", ["nos hace sufrir por algo que, cuando llegue, no sentiremos.", "la muerte es muy dolorosa.", "la muerte nunca llega.", "es mejor no pensar en nada."], "«Lo que no perturba cuando está presente, sin razón aflige mientras se espera»."),
+ ("A3", "l-filo", 3, "¿Cuál de las siguientes afirmaciones contradice la postura de Epicuro?", ["Lo peor de la muerte es el dolor que sentiremos después de morir.", "La muerte es la privación de sensación.", "No tiene sentido angustiarse por la muerte.", "El bien y el mal están en lo que sentimos."], "Para Epicuro después de morir no se siente nada."),
+ ("A2", "l-estruct", 2, "La última oración del texto funciona como", ["la conclusión que resume el argumento.", "un ejemplo de la vida cotidiana.", "una objeción al autor.", "una pregunta sin respuesta."], "Empieza con «Así» y condensa la tesis en una fórmula."),
+])
+
+x = text("l5-seneca", "Sobre la brevedad de la vida", "filosofico", """
+No es que tengamos poco tiempo, sino que perdemos mucho. La vida es bastante larga y se nos ha dado con generosidad para realizar grandes cosas, si toda ella se empleara bien. Pero cuando se escurre entre el lujo y la desidia, cuando no se gasta en nada bueno, solo al final, obligados por la necesidad, sentimos que ya pasó la que no vimos pasar. Nadie entregaría a otro su dinero; en cambio, ¡a cuántos repartimos nuestra vida! Somos tacaños para guardar el patrimonio y derrochadores del tiempo, la única cosa en la que la avaricia sería honesta.
+""", genero="Séneca" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "¿Cuál es la tesis de Séneca?", ["La vida no es corta; la hacemos corta al desperdiciar el tiempo.", "La vida es demasiado corta para hacer grandes cosas.", "Hay que ahorrar dinero para el futuro.", "El lujo es necesario para vivir bien."], "«No es que tengamos poco tiempo, sino que perdemos mucho»."),
+ ("A3", "l-filo", 3, "¿Qué comparación usa el autor para criticar a las personas?", ["Cuidan su dinero, pero regalan su tiempo sin pensarlo.", "Gastan dinero en lujos y ahorran tiempo.", "Comparan la vida con un viaje.", "Comparan el tiempo con un río."], "«Somos tacaños para guardar el patrimonio y derrochadores del tiempo»."),
+ ("A3", "l-intertext", 2, "Si Séneca viviera hoy, ¿con cuál de estas situaciones ilustraría su idea?", ["Pasar horas revisando redes sociales y luego decir que no hay tiempo para leer.", "Ahorrar para comprar una casa.", "Trabajar en una empresa.", "Hacer deporte todos los días."], "Es el ejemplo de tiempo que «se escurre» sin darnos cuenta."),
+ ("A2", "l-local", 2, "La expresión «la única cosa en la que la avaricia sería honesta» significa que", ["ser tacaño con el tiempo sería una virtud.", "la avaricia siempre es buena.", "hay que compartir el dinero.", "el tiempo no tiene valor."], "Guardar celosamente el tiempo sí estaría bien, a diferencia de guardar dinero."),
+])
+
+x = text("l5-descartes", "Las reglas del método", "filosofico", """
+El buen sentido es la cosa mejor repartida del mundo: cada uno piensa estar tan bien provisto de él que ni siquiera los más difíciles de contentar desean tener más del que tienen. Esto muestra que la diversidad de nuestras opiniones no proviene de que unos sean más razonables que otros, sino de que conducimos nuestros pensamientos por caminos distintos. No basta, pues, tener buen ingenio; lo principal es aplicarlo bien.
+
+Por eso me propuse unas pocas reglas. La primera, no aceptar nunca nada como verdadero sin conocer con evidencia que lo es. La segunda, dividir cada dificultad en tantas partes como fuera posible. La tercera, conducir ordenadamente mis pensamientos, empezando por lo más simple para subir poco a poco a lo más complejo. Y la última, hacer revisiones tan generales que estuviera seguro de no omitir nada.
+""", genero="René Descartes, Discurso del método, 1637" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Según Descartes, ¿por qué las personas tienen opiniones diferentes?", ["Porque usan su razón siguiendo caminos distintos, no porque unos sean más razonables.", "Porque algunas personas tienen más buen sentido que otras.", "Porque la verdad no existe.", "Porque cada país tiene su propia lógica."], "«La diversidad de nuestras opiniones no proviene de que unos sean más razonables… sino de que conducimos nuestros pensamientos por caminos distintos»."),
+ ("A2", "l-local", 2, "La frase «No basta tener buen ingenio; lo principal es aplicarlo bien» introduce la necesidad de", ["un método para pensar correctamente.", "estudiar más horas.", "confiar en las opiniones de otros.", "evitar los problemas difíciles."], "Inmediatamente después presenta sus reglas: el método."),
+ ("A3", "l-filo", 3, "Un estudiante resuelve un problema difícil separándolo en pasos pequeños. ¿Qué regla de Descartes aplica?", ["La segunda: dividir cada dificultad en partes.", "La primera: no aceptar nada sin evidencia.", "La cuarta: hacer revisiones generales.", "Ninguna de las reglas."], "Dividir la dificultad en partes es la segunda regla."),
+ ("A3", "l-falacias", 3, "¿Cuál de las siguientes actitudes iría CONTRA la primera regla del método?", ["Creer una noticia solo porque la compartieron muchas personas.", "Verificar la fuente de un dato antes de usarlo.", "Dudar de una afirmación sin pruebas.", "Comprobar un resultado matemático."], "La primera regla exige evidencia; aceptar algo por popularidad la viola."),
+ ("A2", "l-estruct", 2, "¿Cómo se organiza el texto?", ["Primero una observación sobre la razón humana y luego las reglas que propone el autor.", "Primero las reglas y luego ejemplos de la vida diaria.", "Una narración de un viaje.", "Una comparación entre dos filósofos."], "Párrafo 1: el buen sentido y su uso. Párrafo 2: las cuatro reglas."),
+])
+
+x = text("l5-hobbes", "El estado de naturaleza", "filosofico", """
+Mientras los hombres viven sin un poder común que los mantenga a todos en respeto, se hallan en la condición llamada guerra: una guerra de todos contra todos. En tal situación no hay lugar para el trabajo, porque su fruto es incierto; no hay cultivo de la tierra, ni navegación, ni construcciones cómodas, ni conocimiento, ni artes, ni letras, ni sociedad. Y lo peor de todo: hay un continuo temor y peligro de muerte violenta, y la vida del hombre es solitaria, pobre, desagradable, brutal y corta. Por eso los hombres, para salir de esa condición, acuerdan entregar parte de su libertad a un poder común que garantice la paz.
+""", genero="Thomas Hobbes, Leviatán, 1651" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Para Hobbes, ¿qué ocurre cuando no existe un poder común?", ["Se vive en una guerra de todos contra todos, con miedo constante.", "Las personas cooperan libremente.", "Florecen las artes y las ciencias.", "Cada persona trabaja su tierra en paz."], "El texto describe la ausencia de poder común como «guerra de todos contra todos»."),
+ ("A3", "l-filo", 3, "¿Por qué, según el texto, no hay trabajo ni cultivo en el estado de naturaleza?", ["Porque nadie tiene seguridad de conservar el fruto de su esfuerzo.", "Porque no hay herramientas.", "Porque las personas son perezosas.", "Porque la tierra no es fértil."], "«Su fruto es incierto»: sin seguridad, no tiene sentido trabajar."),
+ ("A3", "l-intertext", 3, "La idea de entregar parte de la libertad a un poder común para garantizar la paz se relaciona con", ["la teoría del contrato social que justifica la existencia del Estado.", "el libre mercado.", "la teoría de la evolución.", "el método científico."], "Es la base contractualista del Estado moderno."),
+ ("A3", "l-falacias", 3, "Un crítico de Hobbes diría que su argumento supone que", ["los seres humanos son, por naturaleza, competitivos y desconfiados.", "los seres humanos son naturalmente solidarios.", "el Estado siempre es injusto.", "la guerra es imposible."], "Su descripción depende de una visión pesimista de la naturaleza humana: ese es el supuesto."),
+])
+
+x = text("l5-rousseau", "El origen de la desigualdad", "filosofico", """
+El primero que, habiendo cercado un terreno, se le ocurrió decir «esto es mío» y encontró personas lo bastante simples para creerle, fue el verdadero fundador de la sociedad civil. ¡Cuántos crímenes, guerras, asesinatos, cuántas miserias y horrores habría ahorrado al género humano quien, arrancando las estacas o rellenando la zanja, hubiera gritado a sus semejantes: «Guárdense de escuchar a este impostor; están perdidos si olvidan que los frutos son de todos y que la tierra no es de nadie»!
+""", genero="Jean-Jacques Rousseau, Discurso sobre el origen de la desigualdad, 1755" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Según Rousseau, ¿qué hecho dio origen a la sociedad civil?", ["La apropiación privada de la tierra.", "La invención de la escritura.", "La creación de la religión.", "El descubrimiento del fuego."], "El primero que cercó un terreno y dijo «esto es mío»."),
+ ("A3", "l-filo", 3, "¿Qué valoración hace el autor de la propiedad privada?", ["La considera origen de desigualdades, conflictos y sufrimientos.", "La considera un derecho natural indiscutible.", "La considera necesaria para el progreso.", "No hace ninguna valoración."], "Le atribuye «crímenes, guerras, asesinatos… miserias y horrores»."),
+ ("A3", "l-intertext", 3, "¿Con cuál de los siguientes autores del banco contrasta más esta postura?", ["Con Locke, que justifica la propiedad a partir del trabajo.", "Con Séneca, que habla del tiempo.", "Con Epicuro, que habla de la muerte.", "Con Bécquer, que escribe poemas de amor."], "Locke defiende que el trabajo hace legítima la propiedad; Rousseau la ve como origen de la desigualdad."),
+ ("A2", "l-voces", 2, "La frase entre comillas «Guárdense de escuchar a este impostor…» es", ["lo que, según el autor, alguien debió haber dicho para evitar los males.", "una cita de una ley de la época.", "lo que dijo el primer propietario.", "la opinión de los vecinos del terreno."], "Es una voz hipotética que el autor imagina."),
+])
+
+x = text("l5-hume", "La costumbre, guía de la vida", "filosofico", """
+Después de ver muchas veces que el fuego produce calor, esperamos calor cada vez que vemos fuego. Pero ningún razonamiento nos asegura que el futuro será como el pasado: que el sol haya salido todos los días no demuestra que saldrá mañana. ¿Qué nos lleva, entonces, a esperar lo mismo? No la razón, sino la costumbre o el hábito. La costumbre es la gran guía de la vida humana. Solo ella hace útil nuestra experiencia y nos lleva a esperar que en el futuro ocurran sucesos semejantes a los del pasado.
+""", genero="David Hume, Investigación sobre el entendimiento humano, 1748" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Según Hume, ¿por qué esperamos que el sol salga mañana?", ["Por la costumbre de haberlo visto salir siempre.", "Porque la razón lo demuestra.", "Porque así lo dicen los científicos.", "Porque es imposible que no salga."], "Hume niega que la razón lo pruebe: es la costumbre."),
+ ("A3", "l-filo", 3, "¿Cuál de las siguientes afirmaciones resume la tesis de Hume?", ["Nuestras expectativas sobre el futuro se basan en el hábito, no en una demostración racional.", "La razón nos permite conocer con certeza el futuro.", "El pasado nunca se parece al futuro.", "La experiencia no sirve para nada."], "La costumbre, no la razón, nos hace esperar lo mismo."),
+ ("A3", "l-falacias", 3, "Un pollo que es alimentado cada mañana espera comida al día siguiente, pero un día lo sacrifican. Este ejemplo sirve para mostrar que", ["la repetición de un hecho en el pasado no garantiza que se repetirá.", "los animales no tienen costumbres.", "la razón es más confiable que la experiencia.", "el futuro siempre es igual al pasado."], "Ilustra el problema de la inducción planteado por Hume."),
+ ("A2", "l-intertext", 3, "La reflexión de Hume se relaciona con un problema de las ciencias conocido como", ["el problema de la inducción: pasar de casos observados a leyes generales.", "el problema de la contaminación.", "la división de poderes.", "la clasificación de los seres vivos."], "Generalizar desde observaciones particulares no da certeza absoluta."),
+])
+
+x = text("l5-wollstonecraft", "Por una educación igual", "filosofico", """
+Se dice que las mujeres son frívolas y débiles, como si fuera su naturaleza. Pero ¿cómo podrían ser de otra manera si desde niñas se les enseña que su único deber es agradar, si se les niega el estudio y se les alaba solo por su belleza? Si a los hombres se les educara de la misma forma, mostrarían los mismos defectos. Que se dé a las mujeres la misma educación que a los hombres y que se les permita ejercitar su razón; solo entonces podremos saber qué son capaces de hacer. Lo que hoy llamamos naturaleza femenina es, en gran parte, el resultado de una educación equivocada.
+""", genero="Mary Wollstonecraft, Vindicación de los derechos de la mujer, 1792" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "¿Cuál es la tesis de la autora?", ["Los defectos que se atribuyen a las mujeres provienen de su educación, no de su naturaleza.", "Las mujeres son naturalmente débiles.", "Los hombres deben recibir menos educación.", "La belleza es lo más importante en una mujer."], "Última oración: la «naturaleza femenina» es resultado de una educación equivocada."),
+ ("A3", "l-falacias", 3, "¿Qué argumento usa la autora para apoyar su tesis?", ["Que si los hombres recibieran la misma educación, tendrían los mismos defectos.", "Que las mujeres son más inteligentes que los hombres.", "Que la religión lo ordena.", "Que todas las mujeres de su época estudiaban."], "Es un argumento contrafáctico: cambiar la educación cambiaría el resultado."),
+ ("A3", "l-filo", 3, "¿Qué propone la autora para saber de qué son capaces las mujeres?", ["Darles la misma educación que a los hombres y dejarlas ejercitar su razón.", "Hacer encuestas a los hombres.", "Esperar a que cambie su naturaleza.", "Que se dediquen solo a agradar."], "«Que se dé a las mujeres la misma educación… solo entonces podremos saber»."),
+ ("A3", "l-intertext", 2, "Este texto se considera un antecedente de", ["los movimientos por los derechos de las mujeres y la igualdad educativa.", "la revolución industrial.", "la teoría de la evolución.", "el romanticismo literario."], "Es una obra fundacional del feminismo ilustrado."),
+])
+
+x = text("l5-thoreau", "La desobediencia civil", "filosofico", """
+¿Debe el ciudadano, aunque sea por un momento, entregar su conciencia al legislador? ¿Para qué tiene entonces cada hombre una conciencia? Creo que debemos ser hombres primero y súbditos después. No es deseable cultivar el respeto por la ley tanto como el respeto por la justicia. Si una ley exige que yo sea el agente de una injusticia contra otro, entonces digo: quebranta la ley. Que tu vida sea una fricción que detenga la máquina.
+""", genero="Henry David Thoreau, Desobediencia civil, 1849" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Según Thoreau, ¿qué debe primar cuando una ley es injusta?", ["La conciencia y la justicia, por encima de la obediencia a la ley.", "La obediencia a la ley en todos los casos.", "La opinión de la mayoría.", "La decisión del legislador."], "«Debemos ser hombres primero y súbditos después»."),
+ ("A3", "l-falacias", 3, "Un crítico de Thoreau podría objetar que su postura", ["permitiría que cada persona desobedezca cualquier ley que considere injusta según su criterio.", "obliga a obedecer siempre al Estado.", "elimina la conciencia individual.", "prohíbe criticar las leyes."], "Si cada conciencia decide, ¿quién define qué es injusto? Esa es la objeción clásica."),
+ ("A3", "l-intertext", 3, "¿Cuál de los siguientes hechos históricos se relaciona con las ideas del texto?", ["La resistencia pacífica de Gandhi contra leyes coloniales injustas.", "La invención de la imprenta.", "La caída del Imperio romano.", "El descubrimiento de América."], "Gandhi y Martin Luther King se inspiraron en la desobediencia civil."),
+ ("A2", "l-literario", 2, "La metáfora «que tu vida sea una fricción que detenga la máquina» propone", ["oponerse activamente al funcionamiento de un sistema injusto.", "trabajar en una fábrica.", "evitar los conflictos.", "obedecer sin pensar."], "La «máquina» es el sistema; la «fricción», la resistencia."),
+])
+
+x = text("l5-pascal", "La caña pensante", "filosofico", """
+El hombre no es más que una caña, la más débil de la naturaleza, pero es una caña pensante. No hace falta que el universo entero se arme para aplastarlo: un vapor, una gota de agua bastan para matarlo. Pero aunque el universo lo aplastara, el hombre sería aún más noble que lo que lo mata, porque sabe que muere y conoce la ventaja que el universo tiene sobre él; el universo no sabe nada. Toda nuestra dignidad consiste, pues, en el pensamiento.
+""", genero="Blaise Pascal, Pensamientos, 1670" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "¿En qué consiste la dignidad humana para Pascal?", ["En la capacidad de pensar y ser consciente.", "En la fuerza física.", "En dominar la naturaleza.", "En vivir muchos años."], "«Toda nuestra dignidad consiste, pues, en el pensamiento»."),
+ ("A3", "l-filo", 3, "¿Por qué el ser humano sería «más noble» que el universo que lo aplasta?", ["Porque sabe que muere, mientras que el universo no sabe nada.", "Porque es más grande que el universo.", "Porque puede evitar la muerte.", "Porque el universo es débil."], "La conciencia es lo que lo hace superior."),
+ ("A2", "l-literario", 2, "La comparación del ser humano con una caña resalta", ["su fragilidad física.", "su altura.", "su capacidad de crecer.", "su relación con el agua."], "La caña es frágil: una gota de agua basta para destruirla."),
+])
+
+x = text("l5-mill2", "Silenciar una opinión", "filosofico", """
+Si toda la humanidad, menos una persona, fuera de una opinión, y solo esa persona fuera de la opinión contraria, la humanidad no tendría más derecho a hacerla callar que el que tendría esa persona, si tuviera el poder, para silenciar a la humanidad. Silenciar una opinión es un robo a toda la especie humana: si la opinión es correcta, se nos priva de la oportunidad de cambiar el error por la verdad; si es errónea, perdemos una percepción más clara de la verdad, que surge de su choque con el error.
+""", genero="John Stuart Mill, Sobre la libertad, 1859" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Según Mill, ¿por qué no debe silenciarse una opinión aunque sea minoritaria?", ["Porque, sea verdadera o falsa, su discusión beneficia a todos.", "Porque las minorías siempre tienen la razón.", "Porque la mayoría siempre se equivoca.", "Porque las opiniones no importan."], "Si es correcta, ganamos la verdad; si es errónea, entendemos mejor la verdad al contrastarla."),
+ ("A3", "l-falacias", 3, "¿Cuál de las siguientes afirmaciones sería una objeción a la postura de Mill?", ["Algunas expresiones, como las que incitan a la violencia, causan daños que justifican limitarlas.", "La discusión ayuda a comprender mejor la verdad.", "Las minorías tienen derecho a expresarse.", "Silenciar opiniones empobrece el debate."], "Las otras opciones coinciden con Mill; la primera plantea un límite que él discutiría."),
+ ("A3", "l-filo", 3, "La expresión «silenciar una opinión es un robo a toda la especie humana» significa que", ["la censura perjudica no solo a quien la sufre, sino a todos los que pierden la discusión.", "quien tiene una opinión equivocada roba a los demás.", "las opiniones tienen valor económico.", "la humanidad debe castigar a quien opine distinto."], "El daño es colectivo: todos pierden la posibilidad de aprender."),
+ ("A2", "l-estruct", 2, "El argumento de Mill se organiza como", ["un dilema: considera los dos casos posibles (opinión verdadera o falsa) y muestra que en ambos se pierde.", "una narración de un caso histórico.", "una lista de leyes.", "una comparación entre países."], "Analiza las dos posibilidades y llega a la misma conclusión."),
+])
+
+x = text("l5-bacon", "Los ídolos de la mente", "filosofico", """
+Cuatro clases de ídolos asedian la mente humana. Los ídolos de la tribu son comunes a toda la especie: tendemos a suponer más orden del que hay y a fijarnos en los casos que confirman lo que creemos, olvidando los que lo contradicen. Los ídolos de la caverna son propios de cada individuo, según su educación, sus lecturas y las personas que admira. Los ídolos del foro nacen del lenguaje: las palabras mal definidas confunden el entendimiento. Y los ídolos del teatro provienen de las teorías y escuelas que aceptamos como si fueran obras de teatro bien representadas, sin examinarlas.
+""", genero="Francis Bacon, Novum Organum, 1620" + TL)
+qs(x, [
+ ("A2", "l-filo", 2, "Una persona solo recuerda las veces en que su horóscopo acertó y olvida cuando falló. ¿Qué ídolo ilustra?", ["Ídolos de la tribu.", "Ídolos de la caverna.", "Ídolos del foro.", "Ídolos del teatro."], "Fijarse solo en lo que confirma nuestras creencias es propio de toda la especie (tribu)."),
+ ("A2", "l-filo", 2, "Dos personas discuten por horas y descubren que usaban la palabra «libertad» con significados distintos. ¿Qué ídolo ilustra?", ["Ídolos del foro.", "Ídolos de la tribu.", "Ídolos de la caverna.", "Ídolos del teatro."], "Los ídolos del foro nacen del lenguaje mal definido."),
+ ("A3", "l-filo", 3, "¿Cuál es el propósito de Bacon al describir los ídolos?", ["Señalar los errores que impiden conocer correctamente para poder evitarlos.", "Elogiar las obras de teatro.", "Defender las creencias tradicionales.", "Describir religiones antiguas."], "Identifica obstáculos del conocimiento como paso previo a un método más riguroso."),
+ ("A3", "l-intertext", 3, "Los «ídolos de la tribu» descritos por Bacon se parecen a lo que hoy la psicología llama", ["sesgo de confirmación.", "memoria fotográfica.", "inteligencia emocional.", "pensamiento lateral."], "Buscar solo los casos que confirman lo que creemos es el sesgo de confirmación."),
+])

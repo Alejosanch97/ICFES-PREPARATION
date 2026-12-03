@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Gamepad2, Sparkles, Timer, Library, PencilLine, ArrowRight, CalendarDays, Lightbulb } from "lucide-react";
 import { useStore } from "../store";
 import { apiGet, isDemo } from "../api";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { topicsOf } from "../data/topics";
 import { TIPS, TIP_TYPES } from "../data/tips";
 import { useBank } from "../data/bank";
@@ -32,7 +32,7 @@ function Countdown() {
 
 export function Dashboard() {
   const { user, token, myQuestions, collections } = useStore();
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const [log, setLog] = useState([]);
   const [collect, setCollect] = useState(null);
   useEffect(() => { apiGet({ action: "log", token }).then((r) => r.status === "success" && setLog((r.log || []).slice(-6).reverse())).catch(() => {}); }, [token]);

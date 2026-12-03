@@ -37,7 +37,7 @@ const SHEET_ID = '';
 const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 
 const TOKEN_DAYS = 7;
-const AREAS = ['mat', 'lec', 'soc', 'cie', 'ing'];
+const AREAS = ['mat', 'lec', 'soc', 'cie', 'ing', 'unal'];
 
 const SCHEMA = {
   Users:       ['User_Id', 'Nombre', 'Email', 'Password', 'Rol', 'Areas', 'Activo', 'Ultimo_Login', 'Creado'],
@@ -102,7 +102,7 @@ function setupQuinientos() {
   q.setColumnWidth(qh.indexOf('Explicacion') + 1, 260);
   q.setColumnWidth(qh.indexOf('Tip') + 1, 240);
   q.getRange(2, qh.indexOf('Area') + 1, 3000, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(AREAS, true).setHelpText('mat · lec · soc · cie · ing').build());
+    SpreadsheetApp.newDataValidation().requireValueInList(AREAS, true).setHelpText('mat · lec · soc · cie · ing · unal').build());
   q.getRange(2, qh.indexOf('Nivel') + 1, 3000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['1', '2', '3'], true).setHelpText('1 = Básico · 2 = Medio · 3 = Avanzado').build());
   q.getRange(2, qh.indexOf('Correcta') + 1, 3000, 1).setDataValidation(

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Star, Maximize2, RotateCw, Shuffle, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { TIPS, TIP_TYPES } from "../data/tips";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { TipVisual } from "../components/TipVisual";
 
@@ -69,7 +69,7 @@ export function Trucoteca() {
       </div>
       <div className="row" style={{ marginBottom: 10 }}>
         <div className="chips"><button className={area === "all" ? "on" : ""} onClick={() => setArea("all")}>Todas</button><button className={area === "gen" ? "on" : ""} onClick={() => setArea("gen")}>Generales</button>
-          {AREAS.map((a) => <button key={a.id} className={area === a.id ? "on" : ""} style={{ "--fc": a.color }} onClick={() => setArea(a.id)}>{a.nombre}</button>)}</div>
+          {ALL_AREAS.map((a) => <button key={a.id} className={area === a.id ? "on" : ""} style={{ "--fc": a.color }} onClick={() => setArea(a.id)}>{a.nombre}</button>)}</div>
       </div>
       <div className="row" style={{ marginBottom: 20 }}>
         <div className="chips"><button className={tipo === "all" ? "on" : ""} onClick={() => setTipo("all")}>Todos los tipos</button>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Users, Phone, Lightbulb, Flag, RotateCcw } from "lucide-react";
 import { useBank, shuffle } from "../data/bank";
-import { AREAS } from "../data/areas";
+import { AREAS, ALL_AREAS } from "../data/areas";
 import { useStore } from "../store";
 import { useSourceList, isOrdered } from "../components/Picker";
 import { GameIntro, BigQuestion, useInitialSource } from "./common";
@@ -21,7 +21,7 @@ function ladderOf(list, ordered) {
 }
 
 export function Millionaire() {
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [player, setPlayer] = useState("");

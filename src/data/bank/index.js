@@ -14,6 +14,7 @@ const loaders = {
   soc: () => import("./soc.json"),
   cie: () => import("./cie.json"),
   ing: () => import("./ing.json"),
+  unal: () => import("./unal.json"),
 };
 export const AREA_IDS = Object.keys(loaders);
 
@@ -81,9 +82,9 @@ export function shuffle(arr, seed = Date.now()) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-export function filterBank(items, { areas, temas, comps, niveles, text, onlyMine } = {}) {
+export function filterBank(items, { areas, temas, comps, niveles, text, onlyMine, onlyReal } = {}) {
   const t = (text || "").trim().toLowerCase();
   return items.filter((q) =>
     (!areas?.length || areas.includes(q.area)) && (!temas?.length || temas.includes(q.t)) && (!comps?.length || comps.includes(q.c)) &&
-    (!niveles?.length || niveles.includes(q.n)) && (!onlyMine || q.own) && (!t || (q.q + " " + q.o.join(" ")).toLowerCase().includes(t)));
+    (!niveles?.length || niveles.includes(q.n)) && (!onlyMine || q.own) && (!onlyReal || q.r) && (!t || (q.q + " " + q.o.join(" ")).toLowerCase().includes(t)));
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Eye, RotateCcw } from "lucide-react";
 import { useBank, shuffle } from "../data/bank";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { useStore } from "../store";
 import { useSourceList, isOrdered } from "../components/Picker";
@@ -23,7 +23,7 @@ function buildBoard(list, ordered, cols, rows) {
 }
 
 export function Board() {
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);

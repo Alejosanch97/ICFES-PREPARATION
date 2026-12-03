@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Eye, RotateCcw, SkipForward } from "lucide-react";
 import { useBank, shuffle } from "../data/bank";
-import { AREAS } from "../data/areas";
+import { AREAS, ALL_AREAS } from "../data/areas";
 import { useStore } from "../store";
 import { useSourceList, isOrdered } from "../components/Picker";
 import { GameIntro, TeamsSetup, DEFAULT_TEAMS, Scoreboard, BigQuestion, useInitialSource, useCountdown, TimeSelect, TimerPanel } from "./common";
@@ -18,7 +18,7 @@ function scoreReveal(x, bonus) {
 }
 
 export function Duel() {
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);

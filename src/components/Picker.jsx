@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowUp, ArrowDown, X, Shuffle, Search, FolderPlus, Plus, Layers, Hand, Dices } from "lucide-react";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { topicsOf, getTopic } from "../data/topics";
 import { useBank, filterBank, shuffle } from "../data/bank";
 import { useStore } from "../store";
@@ -14,7 +14,7 @@ export function QuestionPicker({ open, onClose, initial = [], onDone, title = "E
   const [text, setText] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
   const [sel, setSel] = useState(initial);
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const list = useMemo(() => filterBank(bank.items, { areas, temas: tema ? [tema] : [], niveles: nivel ? [nivel] : [], text, onlyMine }).slice(0, 300), [bank.items, areas, tema, nivel, text, onlyMine]);
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const move = (i, d) => setSel((s) => { const a = s.slice(); const j = i + d; if (j < 0 || j >= a.length) return a; [a[i], a[j]] = [a[j], a[i]]; return a; });
@@ -23,7 +23,7 @@ export function QuestionPicker({ open, onClose, initial = [], onDone, title = "E
       <div className="picker">
         <div>
           <div className="row" style={{ marginBottom: 10 }}>
-            <div className="chips">{AREAS.map((a) => <button key={a.id} className={areas.includes(a.id) ? "on" : ""} style={{ "--fc": a.color }} onClick={() => { setAreas([a.id]); setTema(""); }}>{a.corto}</button>)}</div>
+            <div className="chips">{ALL_AREAS.map((a) => <button key={a.id} className={areas.includes(a.id) ? "on" : ""} style={{ "--fc": a.color }} onClick={() => { setAreas([a.id]); setTema(""); }}>{a.corto}</button>)}</div>
           </div>
           <div className="row" style={{ marginBottom: 10 }}>
             <select className="inp" style={{ maxWidth: 260 }} value={tema} onChange={(e) => setTema(e.target.value)}>
@@ -90,7 +90,7 @@ export function CollectModal({ ids, onClose }) {
 export function SourceSetup({ src, setSrc, min = 1, recommended }) {
   const { collections } = useStore();
   const [pick, setPick] = useState(false);
-  const allAreas = AREAS.map((a) => a.id);
+  const allAreas = ALL_AREAS.map((a) => a.id);
   const bank = useBank(allAreas);
   const set = (p) => setSrc((s) => ({ ...s, ...p }));
   const list = useSourceList(src, bank);
@@ -107,7 +107,7 @@ export function SourceSetup({ src, setSrc, min = 1, recommended }) {
       </div>
       {src.mode === "filtro" && (
         <>
-          <div className="setup-row"><b>Áreas</b><div className="chips">{AREAS.map((a) => <button key={a.id} className={src.areas.includes(a.id) ? "on" : ""} style={{ "--fc": a.color }} onClick={() => toggleArea(a.id)}>{a.nombre}</button>)}</div></div>
+          <div className="setup-row"><b>Áreas</b><div className="chips">{ALL_AREAS.map((a) => <button key={a.id} className={src.areas.includes(a.id) ? "on" : ""} style={{ "--fc": a.color }} onClick={() => toggleArea(a.id)}>{a.nombre}</button>)}</div></div>
           <div className="setup-row"><b>Temas</b><div className="chips">
             <button className={!src.temas.length ? "on" : ""} onClick={() => set({ temas: [] })}>Todos</button>
             {temaOpts.map((t) => <button key={t.id} className={src.temas.includes(t.id) ? "on" : ""} style={{ "--fc": areaOf(t.area).color }} onClick={() => set({ temas: src.temas.includes(t.id) ? src.temas.filter((x) => x !== t.id) : [...src.temas, t.id] })}>{t.nombre}</button>)}

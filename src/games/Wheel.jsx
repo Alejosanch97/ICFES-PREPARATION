@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Eye, RotateCcw } from "lucide-react";
 import { useBank } from "../data/bank";
-import { AREAS, areaOf } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { useStore } from "../store";
 import { useSourceList } from "../components/Picker";
@@ -12,7 +12,7 @@ import { beep } from "../components/ui";
 const PAL = ["#2b59c3", "#c93b3b", "#17866b", "#b8741a", "#6b4fbb", "#2f7f9e", "#a2456b", "#4d6b2a"];
 
 export function Wheel() {
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const { saveScore } = useStore();
   const [src, setSrc] = useInitialSource();
   const [teams, setTeams] = useState(DEFAULT_TEAMS);

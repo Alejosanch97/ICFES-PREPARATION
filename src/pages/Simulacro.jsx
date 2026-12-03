@@ -1,36 +1,49 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Timer, Flag, ChevronLeft, ChevronRight, Save, RotateCcw, Play, Zap } from "lucide-react";
-import { AREAS, areaOf, compName, puntajeGlobal, nivelDe } from "../data/areas";
+import { AREAS, ALL_AREAS, areaOf, compName, puntajeGlobal, nivelDe } from "../data/areas";
 import { getTopic } from "../data/topics";
 import { useBank, shuffle } from "../data/bank";
 import { useStore } from "../store";
 import { SourceSetup, defaultSource, useSourceList, isOrdered } from "../components/Picker";
 import { ContextBox, QChart, QuestionCard } from "../components/Question";
 import { PageHead, L, confetti } from "../components/ui";
+import { addErrors } from "../data/repaso";
+import { Link } from "react-router-dom";
+const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 
 const REAL = { mat: 50, lec: 41, soc: 50, cie: 58, ing: 55 };
 
 export function Simulacro() {
   const [sp] = useSearchParams();
   const { saveSimulacro } = useStore();
-  const bank = useBank(AREAS.map((a) => a.id));
+  const bank = useBank(ALL_AREAS.map((a) => a.id));
   const [src, setSrc] = useState(() => defaultSource(sp.get("area") || "mat", sp.get("col") ? { mode: "coleccion", colId: sp.get("col") } : sp.get("tema") ? { temas: [sp.get("tema")] } : {}));
-  const [n, setN] = useState(20), [mpq, setMpq] = useState(2), [grupo, setGrupo] = useState(""), [mini, setMini] = useState(false);
+  const [n, setN] = useState(20), [mpq, setMpq] = useState(2), [grupo, setGrupo] = useState(""), [mini, setMini] = useState(false), [unal, setUnal] = useState(sp.get("unal") === "1");
   const pool = useSourceList(src, bank);
   const [exam, setExam] = useState(null);
   const [left, setLeft] = useState(0);
 
   const start = () => {
     let qs;
+    if (unal) {
+      const ORD = ["AT", "MA", "CN", "CS", "AI"];
+      qs = bank.items.filter((q) => q.area === "unal" && !q.own).sort((a, b) => ORD.indexOf(a.c) - ORD.indexOf(b.c) || a.id.localeCompare(b.id));
+      setExam({ qs, ans: {}, mark: [], i: 0, done: false, t0: Date.now(), tq: {} });
+      setLeft(210 * 60); return;
+    }
     if (mini) {
       const tot = Object.values(REAL).reduce((s, x) => s + x, 0);
       qs = AREAS.flatMap((a) => shuffle(bank.items.filter((q) => q.area === a.id && !q.own)).slice(0, Math.max(1, Math.round((n * REAL[a.id]) / tot))));
     } else qs = isOrdered(src) ? pool.slice(0, n) : shuffle(pool).slice(0, n);
-    setExam({ qs, ans: {}, mark: [], i: 0, done: false, t0: Date.now() });
+    setExam({ qs, ans: {}, mark: [], i: 0, done: false, t0: Date.now(), tq: {} });
     setLeft(Math.round(qs.length * mpq * 60));
   };
   useEffect(() => { if (!exam || exam.done) return; const t = setInterval(() => setLeft((l) => { if (l <= 1) { clearInterval(t); setExam((e) => ({ ...e, done: true })); return 0; } return l - 1; }), 1000); return () => clearInterval(t); }, [exam?.done, !!exam]); // eslint-disable-line
+
+  /* tiempo por pregunta: suma 1 s a la pregunta que está en pantalla */
+  useEffect(() => { if (!exam || exam.done) return; const t = setInterval(() => setExam((e) => (e && !e.done ? { ...e, tq: { ...e.tq, [e.i]: (e.tq?.[e.i] || 0) + 1 } } : e)), 1000); return () => clearInterval(t); }, [exam?.done, !!exam]); // eslint-disable-line
+  const [repasoN, setRepasoN] = useState(null);
 
   const res = useMemo(() => {
     if (!exam?.done) return null;
@@ -39,23 +52,32 @@ export function Simulacro() {
     const areas = by((q) => q.area), comps = by((q) => q.area + "|" + q.c), temas = by((q) => q.t);
     const pts = Object.fromEntries(Object.entries(areas).map(([a, v]) => [a, Math.round((v.ok / v.n) * 100)]));
     const all5 = AREAS.every((a) => pts[a.id] != null);
-    return { ok, pct: Math.round((ok / exam.qs.length) * 100), areas, comps, temas, pts, global: all5 ? puntajeGlobal(pts) : null };
+    const tq = exam.tq || {}; const tiempos = exam.qs.map((q, i) => ({ i, q, s: tq[i] || 0, ok: exam.ans[i] === q.k, r: exam.ans[i] != null }));
+    const total = tiempos.reduce((a, b) => a + b.s, 0);
+    const porArea = {}; tiempos.forEach((t) => { const k = t.q.area; porArea[k] = porArea[k] || { s: 0, n: 0 }; porArea[k].s += t.s; porArea[k].n++; });
+    const lentas = [...tiempos].sort((a, b) => b.s - a.s).slice(0, 6);
+    const rapidasMal = tiempos.filter((t) => t.r && !t.ok && t.s < 30).length;
+    return { ok, pct: Math.round((ok / exam.qs.length) * 100), areas, comps, temas, pts, global: all5 ? puntajeGlobal(pts) : null,
+      tiempo: { total, prom: total / exam.qs.length, porArea, lentas, rapidasMal, largas: tiempos.filter((t) => t.s > 150).length } };
   }, [exam]);
   useEffect(() => { if (res && res.pct >= 80) confetti(); }, [res]);
+  useEffect(() => { if (!res || !exam) return; const malas = exam.qs.filter((q, i) => exam.ans[i] !== q.k && !q.own); setRepasoN(addErrors(malas, "simulacro " + (grupo || ""))); }, [res]); // eslint-disable-line
 
   if (!exam) return (
     <div className="page">
       <PageHead kicker="Con cronómetro y hoja de respuestas" title="Simulacro" sub="Arma un simulacro con las preguntas que quieras: al azar con filtros, elegidas a mano o desde una colección. Al final verás resultados por prueba, competencia y tema." />
       <div className="setup">
         <div className="setup-row"><b>Tipo</b><div className="chips">
-          <button className={!mini ? "on" : ""} onClick={() => setMini(false)}>Personalizado</button>
-          <button className={mini ? "on" : ""} onClick={() => setMini(true)}><Zap size={14} /> Mini Saber 11 (las 5 pruebas en proporción real)</button></div></div>
-        {!mini && <SourceSetup src={src} setSrc={setSrc} min={3} />}
-        <div className="setup-row"><b>N.º de preguntas</b><div className="row"><input type="range" min={5} max={mini ? 120 : Math.max(5, Math.min(120, pool.length))} value={n} onChange={(e) => setN(Number(e.target.value))} /><b className="mono">{mini ? n : Math.min(n, pool.length)}</b></div></div>
-        <div className="setup-row"><b>Tiempo</b><div className="chips">{[1, 1.5, 2, 2.5, 3].map((m) => <button key={m} className={mpq === m ? "on" : ""} onClick={() => setMpq(m)}>{String(m).replace(".", ",")} min / pregunta</button>)}</div></div>
+          <button className={!mini && !unal ? "on" : ""} onClick={() => { setMini(false); setUnal(false); }}>Personalizado</button>
+          <button className={mini ? "on" : ""} onClick={() => { setMini(true); setUnal(false); }}><Zap size={14} /> Mini Saber 11 (las 5 pruebas en proporción real)</button>
+          <button className={unal ? "on" : ""} onClick={() => { setUnal(true); setMini(false); }}>⌘ Admisión UNAL completa (120 preguntas · 3 h 30 min)</button></div></div>
+        {unal && <p className="small" style={{ margin: 0 }}>Orden real de la prueba: análisis textual (1–40), matemáticas (41–60), ciencias naturales (61–80), ciencias sociales (81–100) y análisis de la imagen (101–120). El tiempo total es de 3 h 30 min.</p>}
+        {!mini && !unal && <SourceSetup src={src} setSrc={setSrc} min={3} />}
+        {!unal && <><div className="setup-row"><b>N.º de preguntas</b><div className="row"><input type="range" min={5} max={mini ? 120 : Math.max(5, Math.min(120, pool.length))} value={n} onChange={(e) => setN(Number(e.target.value))} /><b className="mono">{mini ? n : Math.min(n, pool.length)}</b></div></div>
+        <div className="setup-row"><b>Tiempo</b><div className="chips">{[1, 1.5, 2, 2.5, 3].map((m) => <button key={m} className={mpq === m ? "on" : ""} onClick={() => setMpq(m)}>{String(m).replace(".", ",")} min / pregunta</button>)}</div></div></>}
         <div className="setup-row"><b>Grupo</b><input className="inp" style={{ maxWidth: 320 }} value={grupo} onChange={(e) => setGrupo(e.target.value)} placeholder="Ej.: 11A o nombre del estudiante" /></div>
         <p className="small muted" style={{ margin: 0 }}>Referencia real: unos 2 minutos por pregunta (cada sesión del examen dura 4 h 30 min).</p>
-        <div><button className="btn btn-pencil btn-lg" disabled={!mini && pool.length < 3} onClick={start}><Play size={18} /> Empezar simulacro</button></div>
+        <div><button className="btn btn-pencil btn-lg" disabled={!mini && !unal && pool.length < 3} onClick={start}><Play size={18} /> Empezar simulacro</button></div>
       </div>
     </div>
   );
@@ -78,6 +100,18 @@ export function Simulacro() {
       </div>
       <div className="card" style={{ marginTop: 16 }}><h3 style={{ marginBottom: 12 }}>Por tema (lo que hay que reforzar arriba)</h3><div className="bars">{Object.entries(res.temas).sort((x, y) => x[1].ok / x[1].n - y[1].ok / y[1].n).map(([t, v]) => (
         <div className="bar-row" key={t} style={{ "--gc": areaOf(v.area).color }}><span className="small">{getTopic(t)?.nombre || t}</span><span className="track"><i style={{ width: (v.ok / v.n) * 100 + "%" }} /></span><b className="mono">{v.ok}/{v.n}</b></div>))}</div></div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ marginBottom: 6 }}>⏱ Tiempo por pregunta</h3>
+        <p className="small muted" style={{ marginTop: 0 }}>Meta del examen real: unos 2 minutos por pregunta. Tiempo total: <b>{fmt(res.tiempo.total)}</b> · promedio <b>{fmt(res.tiempo.prom)}</b> por pregunta · {res.tiempo.largas} preguntas tomaron más de 2:30.</p>
+        {res.tiempo.rapidasMal > 0 && <div className="note-box" style={{ margin: "8px 0" }}>⚡ {res.tiempo.rapidasMal} preguntas se respondieron en menos de 30 segundos y quedaron mal: puede ser lectura apresurada.</div>}
+        <div className="grid g2" style={{ alignItems: "start" }}>
+          <div><h4 style={{ margin: "6px 0" }}>Promedio por prueba</h4><div className="bars">{Object.entries(res.tiempo.porArea).map(([a, v]) => { const pr = v.s / v.n; return (
+            <div className="bar-row" key={a} style={{ "--gc": pr > 150 ? "#c93b3b" : areaOf(a).color }}><span className="small">{areaOf(a).nombre}</span><span className="track"><i style={{ width: Math.min(100, (pr / 240) * 100) + "%" }} /></span><b className="mono">{fmt(pr)}</b></div>); })}</div></div>
+          <div><h4 style={{ margin: "6px 0" }}>Donde más se demoraron</h4><div className="bars">{res.tiempo.lentas.map((t) => (
+            <div className="bar-row" key={t.i} style={{ "--gc": t.ok ? "#17866b" : "#c93b3b" }}><span className="small">#{t.i + 1} · {getTopic(t.q.t)?.nombre || areaOf(t.q.area).nombre} {t.ok ? "✓" : "✗"}</span><span className="track"><i style={{ width: Math.min(100, (t.s / 300) * 100) + "%" }} /></span><b className="mono">{fmt(t.s)}</b></div>))}</div></div>
+        </div>
+      </div>
+      {repasoN != null && <div className="note-box" style={{ marginTop: 16 }}>🔁 Las preguntas falladas se guardaron en <Link to="/app/repaso"><b>Repasar mis errores</b></Link>{repasoN ? ` (${repasoN} nuevas)` : ""}: volverán a aparecer mañana y en días espaciados hasta dominarlas.</div>}
       <h2 className="block-title">Revisión de errores</h2>
       <div className="bank-list">{exam.qs.map((q, i) => exam.ans[i] !== q.k && <div key={q.id}><p className="small"><b>Pregunta {i + 1}</b> · respondiste {exam.ans[i] != null ? L[exam.ans[i]] : "nada"}</p><QuestionCard q={q} ctx={bank.ctx} mode="answers" /></div>)}</div>
     </div>
@@ -89,7 +123,7 @@ export function Simulacro() {
   return (
     <div className="page" style={{ maxWidth: 1300 }}>
       <div className="row between" style={{ marginBottom: 14 }}>
-        <h2>Pregunta {exam.i + 1} <span className="muted">/ {exam.qs.length}</span></h2>
+        <h2>Pregunta {exam.i + 1} <span className="muted">/ {exam.qs.length}</span> <span className={`q-elapsed ${(exam.tq?.[exam.i] || 0) > 120 ? "late" : ""}`}>{fmt(exam.tq?.[exam.i] || 0)} en esta</span></h2>
         <div className="row"><span className="btn" style={{ background: left < 120 ? "#fbe1dd" : "#fff", fontFamily: "var(--f-m)" }}><Timer size={16} /> {mm}:{ss}</span>
           <button className="btn btn-red" onClick={() => confirm("¿Terminar y calificar?") && set({ done: true })}><Flag size={16} /> Terminar</button></div>
       </div>

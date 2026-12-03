@@ -22,13 +22,13 @@ export function AreaPage() {
       <Link to="/app" className="crumb"><ArrowLeft size={15} /> Panel</Link>
       <section className="area-hero">
         <span className="big-glyph">{a.glyph}</span>
-        <span className="kicker" style={{ color: "rgba(255,255,255,.8)" }}>Prueba de {a.nombre} · {a.preguntas} preguntas · peso {a.peso} en el global</span>
+        <span className="kicker" style={{ color: "rgba(255,255,255,.8)" }}>{a.extra ? `Sección extra · ${a.preguntas} preguntas · no suma al global del Saber 11` : `Prueba de ${a.nombre} · ${a.preguntas} preguntas · peso ${a.peso} en el global`}</span>
         <h1>{a.nombre}</h1>
         <p>{a.lema}</p>
         <div className="row" style={{ marginTop: 14 }}>
           <Link className="btn btn-pencil" to={`/app/banco?area=${area}`}><Library size={16} /> Banco ({bank.items.length || "…"})</Link>
           <Link className="btn" to={`/jugar/millonario?area=${area}`}><Gamepad2 size={16} /> Jugar</Link>
-          <Link className="btn" to={`/app/simulacro?area=${area}`}><Timer size={16} /> Simulacro</Link>
+          <Link className="btn" to={a.extra ? "/app/simulacro?unal=1" : `/app/simulacro?area=${area}`}><Timer size={16} /> {a.extra ? "Simulacro completo" : "Simulacro"}</Link>
         </div>
       </section>
 
